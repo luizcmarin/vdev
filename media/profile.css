@@ -1,0 +1,73 @@
+body {
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+	color: var(--vscode-foreground);
+	padding: 0 16px 16px;
+}
+
+h1 {
+	font-size: 1.2em;
+	font-family: var(--vscode-editor-font-family);
+}
+
+header p {
+	color: var(--vscode-descriptionForeground);
+	max-width: 70em;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+	margin-top: 12px;
+}
+
+th,
+td {
+	padding: 3px 8px;
+	text-align: left;
+	border-bottom: 1px solid var(--vscode-editorWidget-border, transparent);
+	white-space: nowrap;
+}
+
+th {
+	cursor: pointer;
+	user-select: none;
+	font-weight: 600;
+}
+
+th.sorted {
+	text-decoration: underline;
+}
+
+td.num,
+th:nth-child(n + 3) {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+tbody tr {
+	cursor: pointer;
+}
+
+tbody tr:hover,
+tbody tr:focus {
+	background: var(--vscode-list-hoverBackground);
+	outline: none;
+}
+
+td.name {
+	position: relative;
+	font-family: var(--vscode-editor-font-family);
+	min-width: 18em;
+}
+
+td.name .bar {
+	position: absolute;
+	inset: 2px auto 2px 0;
+	background: var(--vscode-charts-orange, #d18616);
+	opacity: 0.25;
+}
+
+td.name .label {
+	position: relative;
+}

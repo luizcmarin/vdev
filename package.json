@@ -1,0 +1,1125 @@
+{
+	"name": "v-dev",
+	"displayName": "VDev",
+	"description": "A complete V development environment for VS Code, driven by the V compiler itself.",
+	"version": "0.0.5",
+	"publisher": "luizcmarin",
+	"license": "GPL-3.0-only",
+	"icon": "media/icon.png",
+	"private": true,
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/luizcmarin/vdev"
+	},
+	"engines": {
+		"vscode": "^1.145.0"
+	},
+	"categories": [
+		"Programming Languages",
+		"Debuggers",
+		"Testing",
+		"Other"
+	],
+	"keywords": [
+		"v",
+		"vlang",
+		"v language"
+	],
+	"main": "./out/extension.js",
+	"activationEvents": [
+		"workspaceContains:**/*.v",
+		"workspaceContains:**/v.mod",
+		"onLanguage:v"
+	],
+	"contributes": {
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "vdev",
+					"title": "VDev",
+					"icon": "media/activity.svg"
+				}
+			]
+		},
+		"views": {
+			"vdev": [
+				{
+					"type": "webview",
+					"id": "vdev.panel",
+					"name": "Panel"
+				},
+				{
+					"id": "vdev.project",
+					"name": "Project",
+					"when": "vdev.vProject",
+					"icon": "$(package)"
+				},
+				{
+					"id": "vdev.todos",
+					"name": "TODOs",
+					"when": "vdev.vProject",
+					"icon": "$(checklist)"
+				},
+				{
+					"id": "vdev.routes",
+					"name": "Routes",
+					"when": "vdev.vebProject",
+					"icon": "$(globe)"
+				}
+			]
+		},
+		"commands": [
+			{
+				"command": "vdev.help",
+				"title": "Help",
+				"category": "VDev",
+				"icon": "$(question)"
+			},
+			{
+				"command": "vdev.refreshToolchain",
+				"title": "Refresh Toolchain",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.run",
+				"title": "Run",
+				"category": "VDev",
+				"icon": "$(play)"
+			},
+			{
+				"command": "vdev.debugMain",
+				"title": "Debug Program",
+				"category": "VDev",
+				"icon": "$(debug-alt)"
+			},
+			{
+				"command": "vdev.build",
+				"title": "Build",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.test",
+				"title": "Test Project",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.watch",
+				"title": "Watch (Run on Save)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.check",
+				"title": "Check Project",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vet",
+				"title": "Vet Project",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.format",
+				"title": "Format Project",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.selectProfile",
+				"title": "Select Build Profile",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.toggleTestFile",
+				"title": "Toggle Test File",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.generateTests",
+				"title": "Generate Tests for This File",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.doctor",
+				"title": "Doctor",
+				"category": "VDev",
+				"icon": "$(pulse)"
+			},
+			{
+				"command": "vdev.doctorReport",
+				"title": "V Doctor Report",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.rebuildV",
+				"title": "Rebuild V (v self)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.updateV",
+				"title": "Update V (v up)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.modules.install",
+				"title": "Install Module...",
+				"category": "VDev",
+				"icon": "$(add)"
+			},
+			{
+				"command": "vdev.modules.search",
+				"title": "Search Modules...",
+				"category": "VDev",
+				"icon": "$(search)"
+			},
+			{
+				"command": "vdev.modules.outdated",
+				"title": "Show Outdated Modules",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.modules.upgrade",
+				"title": "Upgrade All Modules",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.modules.update",
+				"title": "Update Module...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.modules.remove",
+				"title": "Remove Module...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.modules.why",
+				"title": "Why Is This Module Here?",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.project.refresh",
+				"title": "Refresh Project",
+				"category": "VDev",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "vdev.todos.refresh",
+				"title": "Refresh TODOs",
+				"category": "VDev",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "vdev.newProject",
+				"title": "New Project...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.initProject",
+				"title": "Init V Project Here...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.scratch",
+				"title": "Scratch File",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.docs.module",
+				"title": "Module Docs",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.docs.vlib",
+				"title": "V Library Docs (Offline)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.where",
+				"title": "Find Symbol with v where...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.repl.open",
+				"title": "Open V REPL",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.repl.send",
+				"title": "Send to V REPL",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.viewGeneratedC",
+				"title": "View Generated C",
+				"category": "VDev",
+				"icon": "$(file-code)"
+			},
+			{
+				"command": "vdev.profile",
+				"title": "Profile Program",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.compileTimings",
+				"title": "Compile Timings",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.compareCommands",
+				"title": "Compare Commands (v repeat)...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.reduce",
+				"title": "Reduce Compiler Error (v reduce)...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.bugReport",
+				"title": "Report a V Bug (v bug)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.sharePlayground",
+				"title": "Open in V Playground",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.jsonToStruct",
+				"title": "JSON to V Struct",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.bin2v",
+				"title": "Embed Files as V (v bin2v)...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.translateC",
+				"title": "Translate C to V (c2v)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.agentSkills",
+				"title": "Agent Skills...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.routes.refresh",
+				"title": "Refresh Routes",
+				"category": "VDev",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "vdev.routes.open",
+				"title": "Open in Simple Browser",
+				"category": "VDev",
+				"icon": "$(globe)"
+			}
+		],
+		"menus": {
+			"view/title": [
+				{
+					"command": "vdev.help",
+					"when": "view == vdev.panel",
+					"group": "navigation"
+				},
+				{
+					"command": "vdev.modules.install",
+					"when": "view == vdev.project",
+					"group": "navigation@1"
+				},
+				{
+					"command": "vdev.project.refresh",
+					"when": "view == vdev.project",
+					"group": "navigation@2"
+				},
+				{
+					"command": "vdev.todos.refresh",
+					"when": "view == vdev.todos",
+					"group": "navigation"
+				},
+				{
+					"command": "vdev.routes.refresh",
+					"when": "view == vdev.routes",
+					"group": "navigation"
+				},
+				{
+					"command": "vdev.routes.open",
+					"when": "view == vdev.routes",
+					"group": "navigation"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "vdev.run",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.debugMain",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.build",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.test",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.watch",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.check",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.vet",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.format",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.selectProfile",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.refreshToolchain",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.help",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.toggleTestFile",
+					"when": "editorLangId == v"
+				},
+				{
+					"command": "vdev.generateTests",
+					"when": "editorLangId == v && !(resourceFilename =~ /_test(\\.\\w+)?\\.v$/)"
+				},
+				{
+					"command": "vdev.doctor",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.doctorReport",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.rebuildV",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.updateV",
+					"when": "vdev.vProject && config.vdev.tools.allowVUp"
+				},
+				{
+					"command": "vdev.modules.install",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.modules.search",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.modules.outdated",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.modules.upgrade",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.modules.update",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.modules.remove",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.modules.why",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.project.refresh",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.todos.refresh",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.initProject",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.scratch",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.docs.module",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.docs.vlib",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.where",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.repl.open",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.repl.send",
+					"when": "editorLangId == v"
+				},
+				{
+					"command": "vdev.viewGeneratedC",
+					"when": "editorLangId == v"
+				},
+				{
+					"command": "vdev.profile",
+					"when": "editorLangId == v"
+				},
+				{
+					"command": "vdev.compileTimings",
+					"when": "editorLangId == v"
+				},
+				{
+					"command": "vdev.compareCommands",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.reduce",
+					"when": "editorLangId == v"
+				},
+				{
+					"command": "vdev.bugReport",
+					"when": "editorLangId == v"
+				},
+				{
+					"command": "vdev.sharePlayground",
+					"when": "editorLangId == v"
+				},
+				{
+					"command": "vdev.jsonToStruct",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.bin2v",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.translateC",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.agentSkills",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.routes.refresh",
+					"when": "vdev.vebProject"
+				},
+				{
+					"command": "vdev.routes.open",
+					"when": "vdev.vebProject"
+				}
+			],
+			"view/item/context": [
+				{
+					"command": "vdev.modules.install",
+					"when": "view == vdev.project && viewItem == dependency.missing",
+					"group": "vpm@1"
+				},
+				{
+					"command": "vdev.modules.update",
+					"when": "view == vdev.project && viewItem == dependency",
+					"group": "vpm@1"
+				},
+				{
+					"command": "vdev.modules.why",
+					"when": "view == vdev.project && viewItem =~ /^dependency/",
+					"group": "vpm@2"
+				},
+				{
+					"command": "vdev.modules.remove",
+					"when": "view == vdev.project && viewItem == dependency",
+					"group": "vpm@3"
+				},
+				{
+					"command": "vdev.routes.open",
+					"when": "view == vdev.routes && viewItem == route.openable",
+					"group": "inline"
+				}
+			],
+			"editor/context": [
+				{
+					"command": "vdev.repl.send",
+					"when": "editorLangId == v && editorHasSelection",
+					"group": "vdev@1"
+				},
+				{
+					"command": "vdev.viewGeneratedC",
+					"when": "editorLangId == v",
+					"group": "vdev@2"
+				}
+			],
+			"editor/title": [],
+			"explorer/context": [
+				{
+					"command": "vdev.translateC",
+					"when": "vdev.vProject && resourceExtname == .c",
+					"group": "vdev@1"
+				}
+			]
+		},
+		"configuration": {
+			"title": "VDev",
+			"properties": {
+				"vdev.executablePath": {
+					"type": "string",
+					"default": "",
+					"scope": "machine-overridable",
+					"markdownDescription": "Path to the `v` executable. Empty: the first `v` on `PATH`. Accepts `~` and `${workspaceFolder}`."
+				},
+				"vdev.diagnostics.enabled": {
+					"type": "boolean",
+					"default": true,
+					"markdownDescription": "Show the V compiler's errors and warnings in the Problems view."
+				},
+				"vdev.diagnostics.onType": {
+					"type": "boolean",
+					"default": true,
+					"markdownDescription": "Also check while you type, after `#vdev.diagnostics.delay#` ms without typing. Off: only when a file is opened or saved."
+				},
+				"vdev.diagnostics.delay": {
+					"type": "number",
+					"default": 800,
+					"minimum": 100,
+					"markdownDescription": "Milliseconds without typing before the program is checked again."
+				},
+				"vdev.inlayHints.variableTypes": {
+					"type": "boolean",
+					"default": true,
+					"markdownDescription": "Show the type of variables declared with `:=`. Inlay hints as a whole follow `#editor.inlayHints.enabled#`."
+				},
+				"vdev.inlayHints.parameterNames": {
+					"type": "boolean",
+					"default": false,
+					"markdownDescription": "Show parameter names before the arguments of a call."
+				},
+				"vdev.compiler.defines": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [],
+					"markdownDescription": "Flags passed as `-d <flag>` when the compiler answers questions, so `$if flag ?` code is checked as built."
+				},
+				"vdev.compiler.extraArgs": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [],
+					"markdownDescription": "More arguments for the compiler when it answers questions, such as `-gc none` or `-enable-globals`."
+				},
+				"vdev.stringPaths": {
+					"type": "boolean",
+					"default": true,
+					"markdownDescription": "Complete file names in strings that name a file: `$embed_file`, `$tmpl`, `#include`, `#flag`, the file functions of `os`, image loaders, and strings that start with `./`, `../`, `~/` or `@VMODROOT/`."
+				},
+				"vdev.profiles": {
+					"type": "array",
+					"default": [],
+					"markdownDescription": "Your own build profiles, added to the built-in `Default`, `Debug` (`-g`) and `Release` (`-prod`); one with the same name replaces a built-in. Pick one with **VDev: Select Build Profile** or in the panel. Example: `{ \"name\": \"Windows\", \"os\": \"windows\" }`.",
+					"items": {
+						"type": "object",
+						"required": [
+							"name"
+						],
+						"additionalProperties": false,
+						"properties": {
+							"name": {
+								"type": "string",
+								"description": "Shown in the profile picker."
+							},
+							"debug": {
+								"type": "boolean",
+								"description": "-g: debug information."
+							},
+							"prod": {
+								"type": "boolean",
+								"description": "-prod: optimized build."
+							},
+							"cc": {
+								"type": "string",
+								"description": "-cc: the C compiler, e.g. gcc, clang, tcc, msvc."
+							},
+							"os": {
+								"type": "string",
+								"description": "-os: cross-compile for this system, e.g. windows, linux, macos."
+							},
+							"gc": {
+								"type": "string",
+								"description": "-gc: the garbage collector mode, e.g. none, boehm_full_opt."
+							},
+							"autofree": {
+								"type": "boolean",
+								"description": "-autofree."
+							},
+							"defines": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Each one -d <flag>."
+							},
+							"args": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Any other compiler option."
+							}
+						}
+					}
+				},
+				"vdev.codeLens": {
+					"type": "boolean",
+					"default": true,
+					"markdownDescription": "Show **Run** and **Debug** above `fn main()` and at the top of `.vsh` scripts."
+				},
+				"vdev.debug.adapter": {
+					"type": "string",
+					"enum": [
+						"auto",
+						"gdb",
+						"lldb"
+					],
+					"default": "auto",
+					"markdownEnumDescriptions": [
+						"GDB, then lldb-dap (on macOS, lldb-dap first).",
+						"GDB 14 or newer, through its DAP mode (`gdb -i=dap`).",
+						"LLVM's `lldb-dap`."
+					],
+					"markdownDescription": "Which debugger runs V programs."
+				},
+				"vdev.debug.cc": {
+					"type": "string",
+					"default": "auto",
+					"scope": "machine-overridable",
+					"markdownDescription": "C compiler for debug builds. `auto`: on Windows, `clang`, else `gcc`, from PATH (TCC and MSVC write no debug information GDB or LLDB can read there); elsewhere V's default."
+				},
+				"vdev.debug.gdbPath": {
+					"type": "string",
+					"default": "",
+					"scope": "machine-overridable",
+					"markdownDescription": "Path to `gdb`. Empty: the first on PATH."
+				},
+				"vdev.debug.lldbDapPath": {
+					"type": "string",
+					"default": "",
+					"scope": "machine-overridable",
+					"markdownDescription": "Path to `lldb-dap`. Empty: the first on PATH."
+				},
+				"vdev.actions": {
+					"type": "array",
+					"default": [],
+					"markdownDescription": "Your own buttons, added to the side panel's built-in ones (they never replace them). Each runs a shell command in a terminal of its own (`run`), opens a URL (`open`) or opens a file of the project (`file`). Example: `{ \"tab\": \"Project\", \"label\": \"Serve\", \"run\": \"v run . --port 8080\" }`. To hide a built-in button, see `#vdev.hiddenActions#`.",
+					"items": {
+						"type": "object",
+						"required": [
+							"label"
+						],
+						"additionalProperties": false,
+						"properties": {
+							"tab": {
+								"type": "string",
+								"enum": [
+									"Project",
+									"Tools"
+								],
+								"default": "Project",
+								"description": "The panel tab the button goes in."
+							},
+							"label": {
+								"type": "string",
+								"description": "The button's text."
+							},
+							"tooltip": {
+								"type": "string",
+								"description": "Shown when pointing at the button. Default: the command."
+							},
+							"run": {
+								"type": "string",
+								"description": "A shell command, run from the workspace folder in a terminal named after the button."
+							},
+							"open": {
+								"type": "string",
+								"description": "A URL, opened in the browser."
+							},
+							"file": {
+								"type": "string",
+								"description": "A file, relative to the workspace folder, opened in the editor."
+							}
+						}
+					}
+				},
+				"vdev.hiddenActions": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [],
+					"markdownDescription": "Buttons of the side panel to hide, as `Tab: Label`, e.g. `\"Project: Watch\"` or `\"Tools: V Doctor\"`."
+				},
+				"vdev.tools.allowVUp": {
+					"type": "boolean",
+					"default": false,
+					"markdownDescription": "Show **Update V** (`v up`) in the Tools tab. Off by default: `v up` pulls the latest vlang/v into your V folder and rebuilds it. **Rebuild V** (`v self`) rebuilds the checkout you already have, such as your own fork."
+				},
+				"vdev.todos.markers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [
+						"TODO",
+						"FIXME",
+						"HACK",
+						"NOTE",
+						"XXX"
+					],
+					"markdownDescription": "Words the TODOs view looks for, as the first word of a comment in a V file. Case matters: `TODO` counts, \"todo\" does not."
+				},
+				"vdev.cInterop.checkPaths": {
+					"type": "boolean",
+					"default": true,
+					"markdownDescription": "Warn when a `#include` or `#flag` names a file or folder that does not exist. Only paths V pins down are checked (`@VMODROOT`, `@VEXEROOT`, `@DIR` and absolute ones): a relative `#include \"x.h\"` is found by the C compiler along its `-I` folders."
+				},
+				"vdev.routes.baseUrl": {
+					"type": "string",
+					"default": "",
+					"markdownDescription": "Where your veb app answers, for **Open in Simple Browser** in the Routes view. Empty: `http://localhost:<port>`, with the port the code passes to `veb.run`, else 8080."
+				},
+				"vdev.newProject.agentsMd": {
+					"type": "boolean",
+					"default": false,
+					"markdownDescription": "**New Project** and **Init Here** also write an `AGENTS.md` for coding agents (`v new --agents-md`)."
+				},
+				"vdev.agents.mcp": {
+					"type": "boolean",
+					"default": true,
+					"markdownDescription": "Offer `v mcp serve` to VS Code's agents as the **V compiler** MCP server. VS Code lists it with the other MCP servers and asks before starting it."
+				},
+				"vdev.agents.mcpReadOnly": {
+					"type": "boolean",
+					"default": false,
+					"markdownDescription": "Start `v mcp serve` with `--read-only`: no tool of the server can change a file."
+				}
+			}
+		},
+		"languages": [
+			{
+				"id": "v",
+				"aliases": [
+					"V",
+					"v"
+				],
+				"extensions": [
+					".v",
+					".vsh"
+				],
+				"configuration": "./language-configuration.json",
+				"icon": {
+					"light": "./media/v-file.svg",
+					"dark": "./media/v-file.svg"
+				}
+			},
+			{
+				"id": "v.mod",
+				"aliases": [
+					"V Module",
+					"v.mod"
+				],
+				"filenames": [
+					"v.mod"
+				],
+				"configuration": "./language-configuration.json",
+				"icon": {
+					"light": "./media/v-file.svg",
+					"dark": "./media/v-file.svg"
+				}
+			}
+		],
+		"grammars": [
+			{
+				"language": "v",
+				"scopeName": "source.v",
+				"path": "./syntaxes/v.tmLanguage.json"
+			},
+			{
+				"language": "v.mod",
+				"scopeName": "v.mod",
+				"path": "./syntaxes/v.mod.tmLanguage.json"
+			}
+		],
+		"snippets": [
+			{
+				"language": "v",
+				"path": "./snippets/v.json"
+			},
+			{
+				"language": "v",
+				"path": "./snippets/veb.json"
+			}
+		],
+		"configurationDefaults": {
+			"[v]": {
+				"editor.insertSpaces": false,
+				"editor.detectIndentation": false,
+				"editor.tabSize": 4
+			}
+		},
+		"problemMatchers": [
+			{
+				"name": "vdev",
+				"label": "V compiler errors and warnings",
+				"owner": "vdev",
+				"source": "v",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.+?\\.(?:v|vv|vsh)):(\\d+):(\\d+): (error|warning): (.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			{
+				"name": "vdev-notice",
+				"label": "V compiler notices",
+				"owner": "vdev",
+				"source": "v",
+				"severity": "info",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.+?\\.(?:v|vv|vsh)):(\\d+):(\\d+): notice: (.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"message": 4
+				}
+			}
+		],
+		"taskDefinitions": [
+			{
+				"type": "vdev",
+				"required": [
+					"command"
+				],
+				"properties": {
+					"command": {
+						"type": "string",
+						"enum": [
+							"run",
+							"build",
+							"test",
+							"watch",
+							"check",
+							"vet",
+							"fmt",
+							"self",
+							"up",
+							"doctor",
+							"install",
+							"update",
+							"upgrade",
+							"remove",
+							"outdated",
+							"search",
+							"why"
+						],
+						"description": "The V command. `self` rebuilds V; `install`, `update`, `upgrade`, `remove`, `outdated`, `search` and `why` are VPM's."
+					},
+					"target": {
+						"type": "string",
+						"description": "File or folder, relative to the workspace folder. Default: `.`."
+					},
+					"profile": {
+						"type": "string",
+						"description": "Build profile by name (see `vdev.profiles`). Default: the selected one."
+					},
+					"args": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Arguments for the program (run, watch), or module names and search words (install, update, remove, search, why)."
+					}
+				}
+			}
+		],
+		"breakpoints": [
+			{
+				"language": "v"
+			}
+		],
+		"debuggers": [
+			{
+				"type": "v",
+				"label": "V",
+				"languages": [
+					"v"
+				],
+				"configurationAttributes": {
+					"launch": {
+						"required": [
+							"program"
+						],
+						"properties": {
+							"program": {
+								"type": "string",
+								"description": "The .v file, .vsh script or folder to build and debug. A _test.v file debugs its tests.",
+								"default": "${workspaceFolder}"
+							},
+							"args": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Arguments for the program.",
+								"default": []
+							},
+							"cwd": {
+								"type": "string",
+								"description": "Working directory of the program. Default: the workspace folder.",
+								"default": "${workspaceFolder}"
+							},
+							"env": {
+								"type": "object",
+								"additionalProperties": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"description": "Environment variables added for the program.",
+								"default": {}
+							},
+							"stopOnEntry": {
+								"type": "boolean",
+								"description": "Stop at the start of the program.",
+								"default": false
+							},
+							"buildArgs": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "More options for the debug build, such as `-d trace`. `-g` and the C compiler are set by VDev.",
+								"default": []
+							},
+							"runOnly": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "For a _test.v program: only these test functions (names or globs).",
+								"default": []
+							}
+						}
+					}
+				},
+				"initialConfigurations": [
+					{
+						"type": "v",
+						"request": "launch",
+						"name": "Debug V program",
+						"program": "${workspaceFolder}"
+					}
+				],
+				"configurationSnippets": [
+					{
+						"label": "V: Debug program",
+						"description": "Build a V program with -g and debug it",
+						"body": {
+							"type": "v",
+							"request": "launch",
+							"name": "Debug V program",
+							"program": "^\"\\${workspaceFolder}\""
+						}
+					},
+					{
+						"label": "V: Debug current file",
+						"description": "Debug the program of the active V file",
+						"body": {
+							"type": "v",
+							"request": "launch",
+							"name": "Debug current V file",
+							"program": "^\"\\${file}\""
+						}
+					}
+				]
+			}
+		],
+		"viewsWelcome": [
+			{
+				"view": "vdev.project",
+				"contents": "No V project here. Open a folder with a v.mod or .v files."
+			}
+		],
+		"mcpServerDefinitionProviders": [
+			{
+				"id": "vdev.mcp",
+				"label": "V compiler (VDev)"
+			}
+		]
+	},
+	"scripts": {
+		"build": "node scripts/build.mjs",
+		"build:prod": "node scripts/build.mjs --prod",
+		"watch": "node scripts/build.mjs --watch",
+		"typecheck": "tsc --noEmit",
+		"lint": "eslint src",
+		"fmt": "prettier -w .",
+		"fmt:check": "prettier --check .",
+		"test:unit": "node scripts/build.mjs --tests && node --test out/test/",
+		"test": "npm run typecheck && npm run lint && npm run fmt:check && npm run test:unit",
+		"test:vscode": "node scripts/build.mjs && node scripts/build.mjs --integration && node scripts/test-vscode.cjs",
+		"vscode:prepublish": "npm run build:prod",
+		"package": "vsce package --no-dependencies",
+		"test:engine": "node scripts/build.mjs && node scripts/build.mjs --integration && node scripts/test-engine.cjs",
+		"test:run": "node scripts/build.mjs && node scripts/build.mjs --integration && node scripts/test-run.cjs"
+	},
+	"devDependencies": {
+		"@types/node": "26",
+		"@types/vscode": "1.145.0",
+		"@vscode/test-electron": "^3.1.0",
+		"@vscode/vsce": "^4.0.0",
+		"esbuild": "^0.28.2",
+		"eslint": "^9.37.0",
+		"globals": "^15.9.0",
+		"prettier": "^3.6.2",
+		"typescript": "^5.9.3",
+		"typescript-eslint": "^8.46.0"
+	}
+}

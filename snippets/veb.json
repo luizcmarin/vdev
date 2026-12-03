@@ -1,0 +1,76 @@
+{
+	"veb app": {
+		"prefix": "vebapp",
+		"description": "A veb web app: context, app, a route and main.",
+		"body": [
+			"import veb",
+			"",
+			"pub struct Context {",
+			"\tveb.Context",
+			"}",
+			"",
+			"pub struct App {",
+			"}",
+			"",
+			"pub fn (app &App) index(mut ctx Context) veb.Result {",
+			"\treturn ctx.text('${1:Hello from veb}')",
+			"}",
+			"",
+			"fn main() {",
+			"\tmut app := &App{}",
+			"\tveb.run[App, Context](mut app, ${2:8080})",
+			"}",
+			""
+		]
+	},
+	"veb route": {
+		"prefix": "vebroute",
+		"description": "A veb route handler with a path and a method.",
+		"body": [
+			"@['/${1:path}'; ${2|get,post,put,patch,delete|}]",
+			"pub fn (app &App) ${3:handler}(mut ctx Context) veb.Result {",
+			"\t${0:return ctx.text('ok')}",
+			"}"
+		]
+	},
+	"veb route with parameter": {
+		"prefix": "vebparam",
+		"description": "A veb route that takes a part of the URL as an argument.",
+		"body": [
+			"@['/${1:items}/:${2:id}'; get]",
+			"pub fn (app &App) ${3:item}(mut ctx Context, ${2:id} ${4:int}) veb.Result {",
+			"\t${0:return ctx.text('item \\${${2:id}\\}')}",
+			"}"
+		]
+	},
+	"veb json response": {
+		"prefix": "vebjson",
+		"description": "A veb route that answers with JSON.",
+		"body": [
+			"@['/${1:api/items}'; get]",
+			"pub fn (app &App) ${2:items}(mut ctx Context) veb.Result {",
+			"\treturn ctx.json(${0:[]string{}})",
+			"}"
+		]
+	},
+	"veb template": {
+		"prefix": "vebhtml",
+		"description": "A veb route that renders templates/<handler>.html.",
+		"body": [
+			"pub fn (app &App) ${1:page}(mut ctx Context) veb.Result {",
+			"\t${2:title} := '${3:Page}'",
+			"\treturn \\$veb.html()",
+			"}"
+		]
+	},
+	"veb middleware": {
+		"prefix": "vebmiddleware",
+		"description": "A veb middleware function, registered on the app.",
+		"body": [
+			"pub fn ${1:check_auth}(mut ctx Context) bool {",
+			"\t${0:// Return false to stop the request here.}",
+			"\treturn true",
+			"}"
+		]
+	}
+}

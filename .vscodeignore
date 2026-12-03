@@ -1,0 +1,14 @@
+# Only the bundle, the language files, the media, the help and the metadata go into the VSIX.
+**
+!out/extension.js
+!syntaxes/*.json
+!snippets/*.json
+!language-configuration.json
+!media/**
+!debug/**
+!HELP.md
+!README.md
+!CHANGELOG.md
+!LICENSE
+!NOTICE.md
+!package.json

@@ -1,0 +1,249 @@
+/* The side panel follows the user's theme through the --vscode-* variables.
+   The only own color is the V blue of the official logo, for the active tab. */
+:root {
+	--vdev-accent: #5d87bf;
+}
+
+body {
+	padding: 0;
+	color: var(--vscode-foreground);
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+}
+
+[role="tablist"] {
+	display: flex;
+	gap: 2px;
+	padding: 0 8px;
+	border-bottom: 1px solid var(--vscode-panel-border, transparent);
+}
+
+[role="tab"] {
+	flex: 1;
+	padding: 6px 4px;
+	border: none;
+	border-bottom: 2px solid transparent;
+	background: none;
+	color: var(--vscode-descriptionForeground);
+	font: inherit;
+	cursor: pointer;
+}
+
+[role="tab"]:hover {
+	color: var(--vscode-foreground);
+}
+
+[role="tab"][aria-selected="true"] {
+	border-bottom-color: var(--vdev-accent);
+	color: var(--vscode-foreground);
+}
+
+[role="tab"]:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: -1px;
+}
+
+[role="tabpanel"] {
+	padding: 8px 12px;
+}
+
+.empty {
+	color: var(--vscode-descriptionForeground);
+}
+
+.profile {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.caption {
+	color: var(--vscode-descriptionForeground);
+}
+
+.profile-button,
+.action {
+	padding: 4px 8px;
+	border: 1px solid var(--vscode-button-border, transparent);
+	border-radius: 2px;
+	background: var(--vscode-button-secondaryBackground);
+	color: var(--vscode-button-secondaryForeground);
+	font: inherit;
+	cursor: pointer;
+}
+
+.profile-button {
+	flex: 1;
+	text-align: left;
+}
+
+.actions {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+	gap: 6px;
+}
+
+.profile-button:hover,
+.action:hover {
+	background: var(--vscode-button-secondaryHoverBackground);
+}
+
+/* The last button used: the V blue on its left edge. */
+.action.last {
+	box-shadow: inset 3px 0 0 var(--vdev-accent);
+}
+
+.profile-button:focus-visible,
+.action:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: 1px;
+}
+
+h3 {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: 16px 0 6px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--vscode-descriptionForeground);
+}
+
+section > h3:first-child {
+	margin-top: 4px;
+}
+
+.heading-tools,
+.row-tools {
+	display: flex;
+	gap: 8px;
+	margin-left: auto;
+	text-transform: none;
+	letter-spacing: normal;
+	font-weight: normal;
+}
+
+/* Small text buttons: Refresh, Copy, Update, Why, Remove. */
+.link {
+	padding: 0;
+	border: none;
+	background: none;
+	color: var(--vscode-textLink-foreground);
+	font: inherit;
+	font-size: 11px;
+	cursor: pointer;
+}
+
+.link:hover {
+	color: var(--vscode-textLink-activeForeground);
+	text-decoration: underline;
+}
+
+.link:disabled {
+	color: var(--vscode-disabledForeground);
+	cursor: default;
+	text-decoration: none;
+}
+
+.link:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+
+.verdict {
+	margin: 0 0 6px;
+}
+
+.checks,
+.modules {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.check {
+	display: flex;
+	gap: 8px;
+	padding: 3px 0;
+}
+
+.check .icon,
+.verdict {
+	font-weight: 600;
+}
+
+.ok .icon,
+.verdict.ok {
+	color: var(--vscode-testing-iconPassed, var(--vscode-charts-green));
+}
+
+.warning .icon,
+.verdict.warning {
+	color: var(--vscode-editorWarning-foreground);
+}
+
+.error .icon,
+.verdict.error {
+	color: var(--vscode-editorError-foreground);
+}
+
+.check .detail,
+.check .advice {
+	color: var(--vscode-descriptionForeground);
+	word-break: break-word;
+}
+
+.check .advice {
+	margin-top: 2px;
+	color: var(--vscode-foreground);
+}
+
+.facts {
+	margin-top: 6px;
+}
+
+.facts summary {
+	color: var(--vscode-descriptionForeground);
+	cursor: pointer;
+}
+
+.facts dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 2px 8px;
+	margin: 6px 0 0;
+}
+
+.facts dt {
+	color: var(--vscode-descriptionForeground);
+}
+
+.facts dd {
+	margin: 0;
+	word-break: break-all;
+}
+
+.modules {
+	margin-top: 8px;
+}
+
+.modules li {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	padding: 2px 0;
+}
+
+.modules .version {
+	color: var(--vscode-descriptionForeground);
+	font-size: 11px;
+}
+
+.note {
+	margin: 6px 0 0;
+	color: var(--vscode-descriptionForeground);
+	font-size: 11px;
+	word-break: break-all;
+}
