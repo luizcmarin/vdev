@@ -219,7 +219,27 @@ export class CompilerOverlay {
 	private writeText(target: string, text: string): void {
 		if (this.written.get(target) === `text:${text}`) return
 		removeTree(target)
-		fs.writeFileSync(target, text)
+		const tempTarget = `${target}.tmp-${process.pid}-${Date.now()}-${Math.random()
+			.toString(16)
+			.slice(2)}`
+		let fd: number | undefined
+		try {
+			fd = fs.openSync(tempTarget, "wx", 0o600)
+			fs.writeFileSync(fd, text)
+			fs.closeSync(fd)
+			fd = undefined
+			fs.renameSync(tempTarget, target)
+		} catch (error) {
+			if (fd !== undefined) {
+				try {
+					fs.closeSync(fd)
+				} catch {
+					// Ignore close failures during cleanup.
+				}
+			}
+			removeTree(tempTarget)
+			throw error
+		}
 		this.written.set(target, `text:${text}`)
 	}
 
