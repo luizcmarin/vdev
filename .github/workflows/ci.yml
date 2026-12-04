@@ -53,6 +53,13 @@ jobs:
       - name: V version
         run: v version
 
+      - name: V doctor and a check, as VDev runs them
+        shell: bash
+        run: |
+          v doctor
+          printf 'import os\n\nfn main() {\n\tprintln(1)\n}\n' > "$RUNNER_TEMP/probe.v"
+          time v -check -nocolor -json-errors "$RUNNER_TEMP/probe.v" || true
+
       # A fresh machine has no ~/.vmodules until the first `v install`, and
       # `v where` stops on a missing folder.
       - name: Create ~/.vmodules
