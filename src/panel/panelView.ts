@@ -181,9 +181,14 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 		if (svg === undefined) {
 			try {
 				const file = path.join(this.context.extensionPath, "media", "icons", `${name}.svg`)
-				svg = fs
-					.readFileSync(file, "utf8")
-					.replace(/<!--[\s\S]*?-->/g, "")
+				const rawSvg = fs.readFileSync(file, "utf8")
+				let sanitizedSvg = rawSvg
+				let previousSvg: string
+				do {
+					previousSvg = sanitizedSvg
+					sanitizedSvg = sanitizedSvg.replace(/<!--[\s\S]*?-->/g, "")
+				} while (sanitizedSvg !== previousSvg)
+				svg = sanitizedSvg
 					.replace(/\s(?:width|height)="[^"]*"/g, "")
 					.replace("<svg", '<svg class="icon" aria-hidden="true" focusable="false"')
 					.trim()
