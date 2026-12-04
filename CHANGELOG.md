@@ -7,6 +7,14 @@
   diagnostics, hover and the rest never matched.
 - The Doctor's advice for rebuilding V names `makev.bat` (V renamed
   `make.bat`).
+- When V is a `.bat`/`.cmd` wrapper, arguments with `%`, `!`, `&`, `^` or a
+  trailing backslash reach V unchanged: before, `cmd.exe` expanded `%VAR%`
+  and a trailing `\` ate the closing quote.
+- The mirrors for unsaved buffers live in a folder with an unguessable name
+  (`mkdtemp`), so another user of a shared `/tmp` cannot take it first.
+- JSON to V escapes `\` and `$` in the `@[json: '...']` name; the Doctor's
+  Markdown report escapes `\` in its cells.
+- CI runs with a read-only `GITHUB_TOKEN`.
 
 ## 0.0.11
 

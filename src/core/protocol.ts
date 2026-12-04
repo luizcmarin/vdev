@@ -371,8 +371,10 @@ export function parseDiagnostics(output: string): CompilerDiagnostic[] {
 
 /** Whether a diagnostic reports something unused, which the editor fades. */
 export function reportsUnused(message: string): boolean {
-	return /^unused (?:variable|function|import|parameter|constant)\b|is imported but never used/.test(
-		message,
+	// The first form opens the message; the second comes after a module name.
+	return (
+		/^unused (?:variable|function|import|parameter|constant)\b/.test(message) ||
+		message.includes("is imported but never used")
 	)
 }
 

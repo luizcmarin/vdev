@@ -197,6 +197,10 @@ describe("engine helpers", () => {
 		const wrapped = launchCommand("C:\\v dir\\v.bat", ["a b"], "win32")
 		assert.equal(wrapped.command, "cmd.exe")
 		assert.deepEqual(wrapped.args.slice(0, 3), ["/d", "/s", "/c"])
-		assert.equal(wrapped.args[3], '""C:\\v dir\\v.bat" "a b""')
+		assert.equal(wrapped.args[3], '"C:\\v^ dir\\v.bat ^"a^ b^""')
+		// `%` and `&` are escaped for cmd.exe; quotes stay paired; a trailing
+		// backslash is doubled so it does not eat the closing quote.
+		const hostile = launchCommand("v.cmd", ["%PATH%&x", 'a"b', "dir\\"], "win32")
+		assert.equal(hostile.args[3], '"v.cmd ^"^%PATH^%^&x^" ^"a^"^"b^" ^"dir\\\\^""')
 	})
 })
