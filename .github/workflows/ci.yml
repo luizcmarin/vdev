@@ -67,7 +67,7 @@ jobs:
         run: mkdir -p ~/.vmodules
 
       - name: Cache the VS Code used by the tests
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: dist/.vscode-test
           key: vscode-test-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
