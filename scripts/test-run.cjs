@@ -31,7 +31,7 @@ function write(file, lines) {
 async function main() {
 	delete process.env.ELECTRON_RUN_AS_NODE
 	const root = path.resolve(__dirname, "..")
-	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vdev-run-"))
+	const temporary = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "vdev-run-")))
 	const external = process.env.TEST_PROJECT ? path.resolve(process.env.TEST_PROJECT) : undefined
 	const workspace = external ?? path.join(temporary, "project")
 	// User settings of the throwaway editor, so nothing is written into an

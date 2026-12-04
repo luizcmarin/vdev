@@ -9,8 +9,8 @@
  * and maps as values instead of C structs.
  */
 
-import * as os from "node:os"
 import * as path from "node:path"
+import { tempDir } from "./tempDir"
 
 export type DebugAdapterKind = "gdb" | "lldb"
 
@@ -195,12 +195,14 @@ let builds = 0
 export function debugOutputPath(
 	program: string,
 	platform: NodeJS.Platform = process.platform,
-	tmp: string = os.tmpdir(),
+	tmp: string = tempDir(),
 ): string {
 	builds += 1
-	const base = path.basename(program).replace(/\.(?:vsh|v)$/, "") || "program"
+	// The target's own path rules, so a Windows path reads the same on any host.
+	const paths = platform === "win32" ? path.win32 : path.posix
+	const base = paths.basename(program).replace(/\.(?:vsh|v)$/, "") || "program"
 	const name = `${base.replace(/[^\w.-]+/g, "_")}-${process.pid}-${builds}`
-	return path.join(tmp, "vdev-debug", platform === "win32" ? `${name}.exe` : name)
+	return paths.join(tmp, "vdev-debug", platform === "win32" ? `${name}.exe` : name)
 }
 
 /** The launch arguments the adapter itself reads. Both adapters take

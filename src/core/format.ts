@@ -7,9 +7,9 @@
 
 import { execFile } from "node:child_process"
 import * as fs from "node:fs"
-import * as os from "node:os"
 import * as path from "node:path"
 import { launchCommand } from "./runner"
+import { tempDir } from "./tempDir"
 
 export interface FormatResult {
 	/** The formatted text, when `v fmt` succeeded. */
@@ -26,7 +26,7 @@ export function formatWithV(
 	text: string,
 	timeoutMs = 20_000,
 ): Promise<FormatResult> {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), `vdev-fmt-${process.pid}-${counter++}-`))
+	const dir = fs.mkdtempSync(path.join(tempDir(), `vdev-fmt-${process.pid}-${counter++}-`))
 	const name = /\.(?:v|vsh|vv)$/.test(fileName) ? path.basename(fileName) : "untitled.v"
 	const file = path.join(dir, name)
 	fs.writeFileSync(file, text)

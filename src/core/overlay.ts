@@ -18,8 +18,8 @@
 
 import { createHash } from "crypto"
 import * as fs from "fs"
-import * as os from "os"
 import * as path from "path"
+import { tempDir } from "./tempDir"
 
 const windows = process.platform === "win32"
 
@@ -107,7 +107,7 @@ export class CompilerOverlay {
 	private readonly written = new Map<string, string | Held>()
 
 	constructor(
-		readonly base: string = path.join(os.tmpdir(), "vdev-overlay", String(process.pid)),
+		readonly base: string = path.join(tempDir(), "vdev-overlay", String(process.pid)),
 	) {}
 
 	/** The view for asking about `realDir` while `buffers` differ from disk.
@@ -260,7 +260,7 @@ export class CompilerOverlay {
 
 	/** Remove mirrors other sessions left behind more than `maxAgeMs` ago. */
 	static pruneStale(
-		parent: string = path.join(os.tmpdir(), "vdev-overlay"),
+		parent: string = path.join(tempDir(), "vdev-overlay"),
 		maxAgeMs = 86_400_000,
 	): void {
 		let entries: string[]

@@ -153,7 +153,7 @@ export function doctorReport(facts: DoctorFacts): DoctorReport {
 			status: "error",
 			detail: "No C compiler answered (tcc, cc, gcc, clang or MSVC).",
 			advice: windows
-				? "V builds through C. V ships TCC in `thirdparty/tcc`: rebuild V from its folder with `make.bat`, or install LLVM-MinGW (`winget install MartinStorsjo.LLVM-MinGW.UCRT`)."
+				? "V builds through C. V ships TCC in `thirdparty/tcc`: rebuild V from its folder with `makev.bat`, or install LLVM-MinGW (`winget install MartinStorsjo.LLVM-MinGW.UCRT`)."
 				: "V builds through C. Install gcc or clang with your system's package manager.",
 		})
 	}

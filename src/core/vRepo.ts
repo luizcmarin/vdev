@@ -10,7 +10,7 @@ import { findInPath, type PathEnvironment } from "./toolchain"
 
 /** The compiler of the checkout itself (`v.exe` or `v` at its root): the one
  * `v self` rebuilds and the test suites must run. Undefined before the first
- * build (`make` / `make.bat`). */
+ * build (`make` / `makev.bat`). */
 export function repoCompiler(
 	root: string,
 	platform: NodeJS.Platform = process.platform,

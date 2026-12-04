@@ -68,7 +68,7 @@ function png(width, height, color) {
 async function main() {
 	delete process.env.ELECTRON_RUN_AS_NODE
 	const root = path.resolve(__dirname, "..")
-	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vdev-test-"))
+	const temporary = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "vdev-test-")))
 	const workspace = path.join(temporary, "project")
 	write(
 		path.join(workspace, ".vscode", "settings.json"),

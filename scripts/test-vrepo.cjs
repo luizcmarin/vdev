@@ -18,7 +18,7 @@ async function main() {
 	if (!fs.existsSync(path.join(checkout, "cmd", "v", "v.v"))) {
 		throw new Error(`${checkout} is not a checkout of vlang/v. Set V_CHECKOUT.`)
 	}
-	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vdev-vrepo-"))
+	const temporary = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "vdev-vrepo-")))
 	const userData = path.join(temporary, "user-data")
 	fs.mkdirSync(path.join(userData, "User"), { recursive: true })
 	fs.writeFileSync(

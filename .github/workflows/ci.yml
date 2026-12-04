@@ -20,9 +20,9 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: lts/*
           cache: npm
@@ -47,11 +47,24 @@ jobs:
         shell: cmd
         run: |
           git clone --depth 1 https://github.com/vlang/v "%RUNNER_TEMP%\v"
-          cd /d "%RUNNER_TEMP%\v" && make.bat
+          cd /d "%RUNNER_TEMP%\v" && call makev.bat
           echo %RUNNER_TEMP%\v>> "%GITHUB_PATH%"
 
       - name: V version
         run: v version
+
+      - name: V doctor and a check, as VDev runs them
+        shell: bash
+        run: |
+          v doctor
+          printf 'import os\n\nfn main() {\n\tprintln(1)\n}\n' > "$RUNNER_TEMP/probe.v"
+          time v -check -nocolor -json-errors "$RUNNER_TEMP/probe.v" || true
+
+      # A fresh machine has no ~/.vmodules until the first `v install`, and
+      # `v where` stops on a missing folder.
+      - name: Create ~/.vmodules
+        shell: bash
+        run: mkdir -p ~/.vmodules
 
       - name: Cache the VS Code used by the tests
         uses: actions/cache@v4
@@ -59,19 +72,24 @@ jobs:
           path: dist/.vscode-test
           key: vscode-test-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Integration tests (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          xvfb-run -a npm run test:vscode
-          xvfb-run -a npm run test:engine
-          xvfb-run -a npm run test:run
+      # Each suite in its own step, so one failure does not hide the others.
+      - name: test:vscode
+        if: success() || failure()
+        timeout-minutes: 15
+        shell: bash
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:vscode
 
-      - name: Integration tests (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          npm run test:vscode
-          npm run test:engine
-          npm run test:run
+      - name: test:engine
+        if: success() || failure()
+        timeout-minutes: 15
+        shell: bash
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:engine
+
+      - name: test:run
+        if: success() || failure()
+        timeout-minutes: 15
+        shell: bash
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:run
 
       - name: Package
         if: runner.os == 'Linux'
