@@ -1,23 +1,29 @@
 import * as vscode from "vscode"
+import { registerAbout } from "./about"
 import { warnAboutConflicts } from "./conflict"
 import type { VEngine } from "./core/engine"
 import type { VebRoute } from "./core/routes"
 import type { VProbe } from "./core/toolchain"
 import { registerExtraLanguageFeatures } from "./language/extras"
 import { registerLanguageFeatures } from "./language/features"
+import { MarkdownChecks } from "./language/markdown"
 import { PanelView } from "./panel/panelView"
 import { registerRunCommands } from "./run/commands"
 import { registerDebugging } from "./run/debug"
 import { VTesting } from "./run/testing"
 import type { Profiles } from "./run/vtasks"
 import { ToolchainStatus } from "./statusBar"
+import { registerThemeSwitch } from "./themeSwitch"
 import { Doctor } from "./tools/doctor"
+import { registerDuplicates } from "./tools/duplicates"
 import { Modules, registerModuleCommands } from "./tools/modules"
 import type { ProfileView } from "./tools/profileView"
 import { registerTools } from "./tools/tools"
+import { Vectorizer } from "./tools/vectorize"
 import { ProjectTree } from "./views/projectTree"
 import { RoutesTree } from "./views/routesTree"
 import { TodoTree } from "./views/todoTree"
+import { registerVRepo, type VRepo } from "./vrepo/vrepo"
 
 /** What the extension hands to `getExtension(...).exports`; the integration
  * tests read it. */
@@ -36,6 +42,12 @@ export interface VDevApi {
 	todos: TodoTree
 	routes: RoutesTree
 	profile: ProfileView
+	/** The V Repo tab (a checkout of vlang/v). */
+	repo: VRepo
+	/** `v check-md` as you type (`vdev.markdown.check`). */
+	markdown: MarkdownChecks
+	/** Image to SVG (`vdev.vectorize.enabled`). */
+	vectorizer: Vectorizer
 }
 
 /** How long after activation the Doctor probes, so it does not compete with
@@ -48,7 +60,8 @@ export function activate(context: vscode.ExtensionContext): VDevApi {
 	const profiles = registerRunCommands(context)
 	const doctor = new Doctor()
 	const modules = new Modules()
-	const panel = new PanelView(context, profiles, doctor, modules)
+	const repo = registerVRepo(context)
+	const panel = new PanelView(context, profiles, doctor, modules, repo)
 	const project = new ProjectTree(modules)
 	const todos = new TodoTree()
 	const todoView = vscode.window.createTreeView("vdev.todos", {
@@ -58,6 +71,8 @@ export function activate(context: vscode.ExtensionContext): VDevApi {
 	todos.attach(todoView)
 	const routes = new RoutesTree()
 	const testing = new VTesting(profiles)
+	const markdown = new MarkdownChecks()
+	const vectorizer = new Vectorizer(context, output)
 	registerDebugging(context, output)
 	const refreshToolchain = () => {
 		void status.refresh()
@@ -68,6 +83,8 @@ export function activate(context: vscode.ExtensionContext): VDevApi {
 		status,
 		output,
 		testing,
+		markdown,
+		vectorizer,
 		doctor,
 		modules,
 		panel,
@@ -78,6 +95,8 @@ export function activate(context: vscode.ExtensionContext): VDevApi {
 		vscode.window.registerWebviewViewProvider(PanelView.id, panel),
 		vscode.window.registerTreeDataProvider("vdev.project", project),
 		...registerModuleCommands(modules),
+		registerAbout(context, () => status.current),
+		...registerThemeSwitch(),
 		vscode.commands.registerCommand("vdev.help", () =>
 			vscode.commands.executeCommand(
 				"markdown.showPreview",
@@ -86,7 +105,7 @@ export function activate(context: vscode.ExtensionContext): VDevApi {
 		),
 		vscode.commands.registerCommand("vdev.refreshToolchain", refreshToolchain),
 		vscode.commands.registerCommand("vdev.doctor", async () => {
-			await panel.showTab("tools")
+			await panel.showTab("environment")
 			await doctor.refresh()
 		}),
 		vscode.commands.registerCommand("vdev.project.refresh", () => project.refresh()),
@@ -112,6 +131,7 @@ export function activate(context: vscode.ExtensionContext): VDevApi {
 	const engine = registerLanguageFeatures(context, output, (running) => status.setBusy(running))
 	registerExtraLanguageFeatures(context)
 	const tools = registerTools(context)
+	context.subscriptions.push(registerDuplicates(context))
 	void status.refresh()
 	void warnAboutConflicts(context)
 	return {
@@ -127,6 +147,9 @@ export function activate(context: vscode.ExtensionContext): VDevApi {
 		todos,
 		routes,
 		profile: tools.profile,
+		repo,
+		markdown,
+		vectorizer,
 	}
 }
 

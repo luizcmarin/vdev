@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto"
+import * as fs from "node:fs"
+import * as path from "node:path"
 import * as vscode from "vscode"
 import type { DoctorReport } from "../core/doctor"
 import { describeProfile } from "../core/vCommands"
@@ -7,6 +9,7 @@ import type { Profiles } from "../run/vtasks"
 import type { Doctor } from "../tools/doctor"
 import type { Modules } from "../tools/modules"
 import {
+	actionIcon,
 	initialTab,
 	lastAction,
 	type PanelAction,
@@ -16,6 +19,7 @@ import {
 	userActions,
 	visibleActions,
 } from "./tabs"
+import type { VRepo } from "../vrepo/vrepo"
 import { ActionTerminals } from "./terminals"
 
 const lastTabKey = "vdev.panel.lastTab"
@@ -27,6 +31,7 @@ interface PanelMessage {
 	action?: string
 	op?: string
 	name?: string
+	repo?: string
 }
 
 const statusIcon = { ok: "✓", warning: "⚠", error: "✕" } as const
@@ -38,15 +43,18 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 	private readonly terminals = new ActionTerminals()
 	private readonly subscriptions: vscode.Disposable[]
 	private reportedProblems = ""
+	private readonly icons = new Map<string, string>()
 
 	constructor(
 		private readonly context: vscode.ExtensionContext,
 		private readonly profiles: Profiles,
 		private readonly doctor: Doctor,
 		private readonly modules: Modules,
+		private readonly repo: VRepo,
 	) {
 		this.subscriptions = [
 			this.terminals,
+			repo.onDidChange(() => this.render()),
 			profiles.onDidChange(() => this.render()),
 			doctor.onDidChange(() => this.render()),
 			modules.onDidChange(() => this.render()),
@@ -54,7 +62,8 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 				if (
 					event.affectsConfiguration("vdev.actions") ||
 					event.affectsConfiguration("vdev.hiddenActions") ||
-					event.affectsConfiguration("vdev.tools.allowVUp")
+					event.affectsConfiguration("vdev.tools.allowVUp") ||
+					event.affectsConfiguration("vdev.vectorize.enabled")
 				) {
 					this.render()
 				}
@@ -64,6 +73,8 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 
 	resolveWebviewView(view: vscode.WebviewView): void {
 		this.view = view
+		const version = (this.context.extension.packageJSON as { version?: unknown }).version
+		if (typeof version === "string") view.description = `v${version}`
 		const media = vscode.Uri.joinPath(this.context.extensionUri, "media")
 		view.webview.options = { enableScripts: true, localResourceRoots: [media] }
 		view.webview.onDidReceiveMessage((message: PanelMessage) => this.receive(message))
@@ -71,7 +82,7 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 			this.view = undefined
 		})
 		this.render()
-		if (this.context.workspaceState.get<string>(lastTabKey) === "tools")
+		if (this.context.workspaceState.get<string>(lastTabKey) === "environment")
 			void this.doctor.ensure()
 	}
 
@@ -94,7 +105,7 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 		)
 	}
 
-	/** Brings a tab to the front, e.g. Tools for the Doctor. */
+	/** Brings a tab to the front, e.g. Environment for the Doctor. */
 	async showTab(tab: TabId): Promise<void> {
 		await this.context.workspaceState.update(lastTabKey, tab)
 		await vscode.commands.executeCommand(`${PanelView.id}.focus`)
@@ -131,7 +142,7 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 	private async receive(message: PanelMessage): Promise<void> {
 		if (message.type === "tab" && message.tab) {
 			await this.context.workspaceState.update(lastTabKey, message.tab)
-			if (message.tab === "tools") void this.doctor.ensure()
+			if (message.tab === "environment") void this.doctor.ensure()
 		} else if (message.type === "action" && message.action) {
 			await this.press(message.action)
 		} else if (message.type === "profile") {
@@ -142,6 +153,10 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 				await vscode.env.clipboard.writeText(reportMarkdown(this.doctor.report))
 				void vscode.window.showInformationMessage("Doctor report copied.")
 			}
+		} else if (message.type === "repo") {
+			if (message.repo === "stop") this.repo.stop()
+			if (message.repo === "open") await this.repo.openBisectCommit()
+			if (message.repo === "refresh") await this.repo.refresh()
 		} else if (message.type === "module" && message.name) {
 			if (message.op === "update" || message.op === "remove" || message.op === "why") {
 				await vscode.commands.executeCommand(`vdev.modules.${message.op}`, message.name)
@@ -160,11 +175,31 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 		this.view.webview.html = this.html(this.view.webview, tabs, active)
 	}
 
+	/** The SVG of an icon of `media/icons/`, inline (the CSP loads no images). */
+	private icon(name: string): string {
+		let svg = this.icons.get(name)
+		if (svg === undefined) {
+			try {
+				const file = path.join(this.context.extensionPath, "media", "icons", `${name}.svg`)
+				svg = fs
+					.readFileSync(file, "utf8")
+					.replace(/<!--[\s\S]*?-->/g, "")
+					.replace(/\s(?:width|height)="[^"]*"/g, "")
+					.replace("<svg", '<svg class="icon" aria-hidden="true" focusable="false"')
+					.trim()
+			} catch {
+				svg = ""
+			}
+			this.icons.set(name, svg)
+		}
+		return svg
+	}
+
 	private buttons(actions: readonly PanelAction[], last: string | undefined): string {
 		return `<div class="actions">${actions
 			.map(
 				(action) =>
-					`<button class="action${action.id === last ? " last" : ""}" data-action="${escapeHtml(action.id)}" title="${escapeHtml(action.tooltip)}">${escapeHtml(action.label)}</button>`,
+					`<button class="action${action.id === last ? " last" : ""}" data-action="${escapeHtml(action.id)}" title="${escapeHtml(action.tooltip)}">${this.icon(actionIcon(action))}<span>${escapeHtml(action.label)}</span></button>`,
 			)
 			.join("")}</div>`
 	}
@@ -186,18 +221,24 @@ export class PanelView implements vscode.WebviewViewProvider, vscode.Disposable 
 		return html
 	}
 
-	private projectPage(actions: readonly PanelAction[], last: string | undefined): string {
+	private actionsPage(actions: readonly PanelAction[], last: string | undefined): string {
 		if ((vscode.workspace.workspaceFolders ?? []).length === 0) return ""
 		const profile = this.profiles.current()
-		const sections = this.sections("project", actions, last)
+		const sections = this.sections("actions", actions, last)
 		const commands = sections.get("Commands") ?? ""
 		sections.delete("Commands")
+		const body = [...sections]
+			.map(
+				([section, html]) =>
+					`<h3>${escapeHtml(section)}</h3>${html}${section === "Modules" ? this.modulesList() : ""}`,
+			)
+			.join("")
 		return `<div class="profile">
 <span class="caption">Profile</span>
 <button class="profile-button" data-profile title="${escapeHtml(describeProfile(profile))}">${escapeHtml(profile.name)}</button>
 </div>
 ${commands}
-${[...sections].map(([section, html]) => `<h3>${escapeHtml(section)}</h3>${html}`).join("")}`
+${body}`
 	}
 
 	private doctorSection(): string {
@@ -225,40 +266,73 @@ ${check.advice ? `<div class="advice">${escapeHtml(check.advice)}</div>` : ""}</
 		return `<h3>Doctor ${tools}</h3>
 <p class="verdict ${report.status}">${statusIcon[report.status]} ${escapeHtml(report.verdict)}${this.doctor.running ? " (probing again...)" : ""}</p>
 <ul class="checks">${checks}</ul>
-<details class="facts"><summary>Paths and versions</summary><dl>${facts}</dl></details>`
+<h3>Paths and versions</h3>
+<dl class="facts">${facts}</dl>`
 	}
 
+	/** The modules VPM installed (`v install`), the ones any project on this
+	 * machine can import, with what can be done to each. */
 	private modulesList(): string {
+		const folder = escapeHtml(this.modules.folder)
+		const heading = `<h4 class="subheading" title="Modules installed with v install, in ${folder}. Every V project on this machine can import them.">Installed with VPM</h4>`
 		const installed = this.modules.installed()
 		if (installed.length === 0) {
-			return `<p class="note">No modules in ${escapeHtml(this.modules.folder)}.</p>`
+			return `${heading}<p class="note">None yet. Install adds one to ${folder}.</p>`
 		}
 		const rows = installed
 			.map((module) => {
 				const name = escapeHtml(module.importPath)
-				return `<li title="${escapeHtml(module.description || module.dir)}">
-<span class="name">${name}</span><span class="version">${escapeHtml(module.version)}</span>
+				const about = module.description ? escapeHtml(module.description) : ""
+				return `<li title="${escapeHtml(module.dir)}">
+<div class="module-head"><span class="name">${name}</span><span class="version">${escapeHtml(module.version)}</span>
 <span class="row-tools">
-<button class="link" data-module="update" data-name="${name}" title="v update ${name}">Update</button>
-<button class="link" data-module="why" data-name="${name}" title="v why ${name}: who depends on it">Why</button>
-<button class="link" data-module="remove" data-name="${name}" title="v remove ${name}">Remove</button>
-</span></li>`
+<button class="link" data-module="update" data-name="${name}" title="v update ${name}: pull its latest version">Update</button>
+<button class="link" data-module="why" data-name="${name}" title="v why ${name}: which project or module requires it">Used by</button>
+<button class="link" data-module="remove" data-name="${name}" title="v remove ${name}: delete its folder">Remove</button>
+</span></div>${about ? `<div class="module-about">${about}</div>` : ""}</li>`
 			})
 			.join("")
-		return `<ul class="modules">${rows}</ul><p class="note">In ${escapeHtml(this.modules.folder)}</p>`
+		return `${heading}<ul class="modules">${rows}</ul><p class="note">Folder: ${folder}</p>`
 	}
 
-	private toolsPage(actions: readonly PanelAction[], last: string | undefined): string {
+	private environmentPage(): string {
 		if ((vscode.workspace.workspaceFolders ?? []).length === 0) return ""
-		const sections = this.sections("tools", actions, last)
-		const toolchain = sections.get("Toolchain") ?? ""
-		const modules = sections.get("Modules") ?? ""
-		sections.delete("Toolchain")
-		sections.delete("Modules")
-		return `${this.doctorSection()}
-${toolchain ? `<h3>Toolchain</h3>${toolchain}` : ""}
-<h3>Modules</h3>${modules}${this.modulesList()}
-${[...sections].map(([section, html]) => `<h3>${escapeHtml(section)}</h3>${html}`).join("")}`
+		return this.doctorSection()
+	}
+
+	private vrepoPage(actions: readonly PanelAction[], last: string | undefined): string {
+		const sections = this.sections("vrepo", actions, last)
+		const git = sections.get("Git") ?? ""
+		sections.delete("Git")
+		const repo = this.repo
+		const lines: string[] = []
+		if (repo.upstream) {
+			lines.push(
+				`<li><span class="caption">Upstream</span> ${escapeHtml(repo.upstream.text ?? `${repo.upstream.remote}/master not fetched yet`)}</li>`,
+			)
+		} else {
+			lines.push(`<li><span class="caption">Upstream</span> no remote for vlang/v</li>`)
+		}
+		if (repo.hook) {
+			const hook = { installed: "installed", outdated: "outdated", missing: "not installed" }[
+				repo.hook
+			]
+			lines.push(`<li><span class="caption">Fmt hook</span> ${hook}</li>`)
+		}
+		const bisect = repo.bisect
+		if (bisect) {
+			const tools = bisect.running
+				? `<button class="link" data-repo="stop" title="Stop the bisection">Stop</button>`
+				: bisect.commit
+					? `<button class="link" data-repo="open" title="The commit on GitHub">Open</button>`
+					: ""
+			lines.push(
+				`<li class="bisect"><span class="caption">Bisect</span> ${escapeHtml(bisect.text)} ${tools}</li>`,
+			)
+		}
+		const status = `<h3>Git <span class="heading-tools"><button class="link" data-repo="refresh" title="Read the checkout again (no fetch)">Refresh</button></span></h3>${git}<ul class="repo-status">${lines.join("")}</ul>`
+		return `${[...sections].map(([section, html]) => `<h3>${escapeHtml(section)}</h3>${html}`).join("")}
+${status}`
 	}
 
 	private html(webview: vscode.Webview, tabs: Tab[], active: TabId): string {
@@ -282,9 +356,9 @@ ${[...sections].map(([section, html]) => `<h3>${escapeHtml(section)}</h3>${html}
 		const pages = tabs
 			.map((tab) => {
 				let content = ""
-				if (tab.id === "project") content = this.projectPage(actions, last)
-				else if (tab.id === "tools") content = this.toolsPage(actions, last)
-				else content = [...this.sections(tab.id, actions, last).values()].join("")
+				if (tab.id === "actions") content = this.actionsPage(actions, last)
+				else if (tab.id === "environment") content = this.environmentPage()
+				else content = this.vrepoPage(actions, last)
 				content ||= `<p class="empty">${escapeHtml(tab.empty)}</p>`
 				return `<section role="tabpanel" id="page-${tab.id}" aria-labelledby="tab-${tab.id}"${tab.id === active ? "" : " hidden"}>${content}</section>`
 			})

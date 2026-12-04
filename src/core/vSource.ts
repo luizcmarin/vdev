@@ -27,10 +27,23 @@ export function sanitize(
 	type Frame = { kind: "string"; quote: string; raw: boolean } | { kind: "interp"; depth: number }
 	const stack: Frame[] = []
 	const blank = (ch: string) => (ch === "\n" || ch === "\r" ? ch : " ")
+	// Fast paths: a run of plain code is copied, a run of plain string
+	// contents blanked, in one piece.
+	const codeSpecial = /[/'"`{}]/g
+	const stringSpecial = /[\\$'"`]/g
 	let i = 0
 	while (i < source.length) {
-		const ch = source[i] as string
 		const top = stack[stack.length - 1]
+		const special = top?.kind === "string" ? stringSpecial : codeSpecial
+		special.lastIndex = i
+		const next = special.exec(source)?.index ?? source.length
+		if (next > i) {
+			const run = source.slice(i, next)
+			out.push(top?.kind === "string" ? run.replace(/[^\r\n]/g, " ") : run)
+			i = next
+			continue
+		}
+		const ch = source[i] as string
 		if (top?.kind === "string") {
 			if (ch === "\\" && !top.raw) {
 				out.push(" ")
@@ -160,10 +173,17 @@ const globalBlockPattern = /^__global\s*\($/
 const modulePattern = new RegExp(`^module\\s+(${identifier}(?:\\.${identifier})*)`)
 const accessLabelPattern = /^(?:pub\s+mut|pub|mut|__global)\s*:$/
 
+const wordPatterns = new Map<string, RegExp>()
+
 /** The UTF-16 column of `name` as a whole word in `line`, searching from `from`. */
 function wordColumn(line: string, name: string, from = 0): number {
-	const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-	const pattern = new RegExp(`(?<![\\w.])${escaped}(?!\\w)`, "g")
+	let pattern = wordPatterns.get(name)
+	if (!pattern) {
+		const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+		pattern = new RegExp(`(?<![\\w.])${escaped}(?!\\w)`, "g")
+		if (wordPatterns.size > 2000) wordPatterns.clear()
+		wordPatterns.set(name, pattern)
+	}
 	pattern.lastIndex = from
 	const match = pattern.exec(line)
 	if (match) return match.index
@@ -243,10 +263,11 @@ function member(
 	}
 }
 
-/** The declarations of a V file, nested the way the outline shows them. */
-export function documentSymbols(source: string): VSymbol[] {
+/** The declarations of a V file, nested the way the outline shows them.
+ * `sanitized` is `sanitize(source)`, when the caller has it already. */
+export function documentSymbols(source: string, sanitized = sanitize(source)): VSymbol[] {
 	const rawLines = source.split(/\r?\n/)
-	const lines = sanitize(source).split(/\r?\n/)
+	const lines = sanitized.split(/\r?\n/)
 	const symbols: VSymbol[] = []
 	let depth = 0
 	let container: Container | undefined

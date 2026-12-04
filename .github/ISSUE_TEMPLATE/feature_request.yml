@@ -1,0 +1,27 @@
+name: Feature request
+description: An idea for VDev.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        VDev adds only what VS Code or an established extension does not already do.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do in V, and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: How VDev could help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you use today
+      description: A workaround, a command line, another extension.

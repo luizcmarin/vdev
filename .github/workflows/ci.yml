@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck, lint, format check, unit tests
+        run: npm test
+
+      - name: Build V (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdb xvfb
+          git clone --depth 1 https://github.com/vlang/v "$RUNNER_TEMP/v"
+          make -C "$RUNNER_TEMP/v"
+          echo "$RUNNER_TEMP/v" >> "$GITHUB_PATH"
+
+      - name: Build V (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          git clone --depth 1 https://github.com/vlang/v "%RUNNER_TEMP%\v"
+          cd /d "%RUNNER_TEMP%\v" && make.bat
+          echo %RUNNER_TEMP%\v>> "%GITHUB_PATH%"
+
+      - name: V version
+        run: v version
+
+      - name: Cache the VS Code used by the tests
+        uses: actions/cache@v4
+        with:
+          path: dist/.vscode-test
+          key: vscode-test-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Integration tests (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a npm run test:vscode
+          xvfb-run -a npm run test:engine
+          xvfb-run -a npm run test:run
+
+      - name: Integration tests (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          npm run test:vscode
+          npm run test:engine
+          npm run test:run
+
+      - name: Package
+        if: runner.os == 'Linux'
+        run: npm run package
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: vsix
+          path: dist/*.vsix

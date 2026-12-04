@@ -5,6 +5,8 @@ import { type VMod, parseVMod } from "../core/vmod"
 import {
 	type LocalModule,
 	localModules,
+	type ModuleFolder,
+	moduleFolders,
 	type ResolvedDependency,
 	resolveDependencies,
 } from "../core/vmodules"
@@ -24,6 +26,7 @@ export type ProjectNode =
 	| { kind: "manifest"; info: ProjectInfo }
 	| { kind: "group"; info: ProjectInfo; group: "modules" | "dependencies" }
 	| { kind: "module"; module: LocalModule }
+	| { kind: "moduleFolder"; folder: ModuleFolder }
 	| { kind: "file"; file: string }
 	| {
 			kind: "dependency"
@@ -109,7 +112,15 @@ export class ProjectTree implements vscode.TreeDataProvider<ProjectNode>, vscode
 				return this.projectChildren(node.info)
 			case "group":
 				return node.group === "modules"
-					? node.info.modules.map((module) => ({ kind: "module", module }))
+					? [
+							...node.info.modules
+								.filter((module) => !module.relative)
+								.map((module): ProjectNode => ({ kind: "module", module })),
+							...moduleFolders(node.info.modules).map((folder): ProjectNode => ({
+								kind: "moduleFolder",
+								folder,
+							})),
+						]
 					: node.info.dependencies.map((dependency) => ({
 							kind: "dependency",
 							dependency,
@@ -118,6 +129,17 @@ export class ProjectTree implements vscode.TreeDataProvider<ProjectNode>, vscode
 						}))
 			case "module":
 				return node.module.files.map((file) => ({ kind: "file", file }))
+			case "moduleFolder":
+				return [
+					...node.folder.children.map((folder): ProjectNode => ({
+						kind: "moduleFolder",
+						folder,
+					})),
+					...(node.folder.module?.files ?? []).map((file): ProjectNode => ({
+						kind: "file",
+						file,
+					})),
+				]
 			default:
 				return []
 		}
@@ -176,6 +198,25 @@ export class ProjectTree implements vscode.TreeDataProvider<ProjectNode>, vscode
 				item.contextValue = "module"
 				return item
 			}
+			case "moduleFolder": {
+				const { folder } = node
+				const item = new vscode.TreeItem(
+					folder.label,
+					vscode.TreeItemCollapsibleState.Collapsed,
+				)
+				const module = folder.module
+				if (module) {
+					item.description = module.name
+					item.tooltip = `${module.dir}
+module ${module.name}, ${module.files.length} file${module.files.length === 1 ? "" : "s"}`
+					item.iconPath = new vscode.ThemeIcon("symbol-namespace")
+					item.contextValue = "module"
+				} else {
+					item.tooltip = folder.relative
+					item.iconPath = vscode.ThemeIcon.Folder
+				}
+				return item
+			}
 			case "file": {
 				const uri = vscode.Uri.file(node.file)
 				const item = new vscode.TreeItem(uri)
@@ -205,7 +246,11 @@ function manifestItem(info: ProjectInfo): vscode.TreeItem {
 	}
 	const uri = vscode.Uri.file(info.manifest)
 	const item = new vscode.TreeItem(vmod?.name || info.folder.name)
-	item.description = vmod ? vmod.version : "v.mod does not parse"
+	item.description = vmod
+		? vmod.version
+			? `v${vmod.version.replace(/^v/i, "")}`
+			: "no version in v.mod"
+		: "v.mod does not parse"
 	const tooltip = new vscode.MarkdownString()
 	if (vmod) {
 		if (vmod.description) tooltip.appendText(`${vmod.description}\n\n`)
@@ -223,7 +268,6 @@ function manifestItem(info: ProjectInfo): vscode.TreeItem {
 	}
 	item.tooltip = tooltip
 	item.iconPath = new vscode.ThemeIcon(vmod ? "package" : "warning")
-	item.resourceUri = uri
 	item.command = { command: "vscode.open", title: "Open v.mod", arguments: [uri] }
 	item.contextValue = "manifest"
 	return item

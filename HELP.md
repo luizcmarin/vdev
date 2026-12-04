@@ -1,8 +1,9 @@
 # VDev Help
 
-VDev is in phase 3: the V language features work, and so do running,
-testing, debugging, the side panel with the Doctor and the modules, and the
-Project and TODOs views.
+VDev turns VS Code into a V development environment: editing help from the
+V compiler, running, testing and debugging, and a side panel with the tools
+of a V project. Click **About VDev** (the `i` above the panel) for the
+version in use.
 
 ## Language features
 
@@ -56,11 +57,11 @@ variables and imports are faded.
 
 The `v.mod` file is checked as you type, with the rules of V's own reader:
 `Module {`, values that are strings or arrays of strings, a version VPM
-understands (`0.1.0`), each field once. A field V does not know is kept by
-V, and VDev says so without calling it an error. A dependency that is not
+understands (`0.1.0`), each field once. A field V does not know is only a
+hint, not an error: V keeps it. A dependency that is not
 installed is a warning with **Install** as its quick fix. Point at a field
-for what it means, or at a dependency for where it is installed. Field names
-complete at the start of a line, and installed modules complete inside
+to see what it means, or at a dependency to see where it is installed. Field
+names complete at the start of a line, and installed modules complete inside
 `dependencies: ['`.
 
 ### Web apps (veb)
@@ -69,8 +70,9 @@ When a V file imports `veb` (or `vweb`), the **Routes** view lists its
 routes as veb reads them: `@['/path'; post]` sets the path and the
 methods, a handler without attributes answers GET at `/<name>`, `index`
 answers `/`, and a controller's routes carry the prefix it was registered
-with. Click a route to open its handler; the globe opens a GET route without
-parameters in VS Code's Simple Browser (start the app first). The address is
+with. Next to each route you see its handler and its `file:line`. Click a
+route to open its handler; the globe opens a GET route without parameters in
+VS Code's Simple Browser (start the app first). The address is
 `http://localhost:` plus the port the code passes to `veb.run`, else 8080;
 set `vdev.routes.baseUrl` for another.
 
@@ -82,8 +84,8 @@ colors for them; other HTML files are left as they are.
 ### When a feature answers slowly
 
 Each answer runs the compiler on your program, about 0.3 s for a small one.
-After the first hover in a file, VDev asks in the background about the names
-around it, so the next hovers nearby are instant. The `V` item in the status
+After the first hover in a file, VDev prepares the names around it in the
+background, so the next hovers nearby are instant. The `V` item in the status
 bar spins while the compiler runs; details go to the **VDev** output channel.
 
 ## Run, build and test
@@ -213,25 +215,27 @@ A `launch.json` entry:
 
 ## The side panel
 
-Click the V icon in the activity bar. It has three parts: the **Panel**
-(tabs of buttons), the **Project** view and the **TODOs** view. Each can be
-collapsed, resized or dragged elsewhere, like any VS Code view.
+Click the V icon in the activity bar. It has four parts: the **Panel**
+(tabs of buttons), the **Project** view, the **TODOs** view and, in a veb
+app, the **Routes** view. Each can be collapsed, resized or dragged
+elsewhere, like any VS Code view. The panel's title shows the VDev version;
+the `i` and `?` buttons next to it open **About VDev** and this help.
 
-| Tab     | Shows                                                       |
-| ------- | ----------------------------------------------------------- |
-| Project | The build profile, then Run, Debug, Build, Test, Watch, ... |
-| Tools   | The Doctor, Rebuild V, and the modules VPM installed        |
-| V Repo  | Only inside a checkout of `vlang/v`; arrives in phase 5     |
+| Tab         | Shows                                                                  |
+| ----------- | ---------------------------------------------------------------------- |
+| Actions     | The build profile and every button: Run, Build, Test, ..., the modules |
+| Environment | The Doctor and the paths and versions of the toolchain                 |
+| V Repo      | Only inside a checkout of `vlang/v`: rebuild and test the compiler     |
 
-The panel remembers the last tab you used in each workspace, and marks the
-last button you pressed. Each button runs in a terminal of its own, named
-after it: two buttons run side by side, and pressing a button again reuses
-its terminal once its command has finished.
+The panel remembers the last tab you used in each workspace and highlights
+the last button you pressed. Each button runs in its own terminal, named
+after it: two buttons can run side by side, and pressing a button again
+reuses its terminal once the previous run has finished.
 
 ### The Doctor
 
-The top of the Tools tab answers "is this machine ready for V?". Each tool
-is run to learn its version; nothing is guessed from settings.
+The Environment tab tells you whether this machine is ready for V. VDev
+runs each tool to read its version, instead of trusting the settings.
 
 | Check        | Passes when                                                               |
 | ------------ | ------------------------------------------------------------------------- |
@@ -258,8 +262,8 @@ Debugging works with lldb-dap alone, but VDev's GDB printers and the
 richest debugging come with GDB. The **GDB** check warns when there is no
 GDB, when it is too old, or when the GDB found came with another program
 (Inkscape, GIMP...): that one works, but the program's next update can
-change or remove it. VDev says this once a session in a notification too,
-with **Don't Show Again**.
+change or remove it. VDev also shows this once per session as a
+notification, with **Don't Show Again**.
 
 On Windows, install one for V:
 
@@ -275,16 +279,26 @@ On Linux, install your distribution's `gdb` package.
 
 ### The toolchain
 
-**Rebuild V** runs `v self`: it rebuilds the compiler from the V folder it
-lives in, such as your own fork, and VDev reads the new version when it
-ends. **Update V** (`v up`, which pulls the latest vlang/v first) is hidden
+**Rebuild V** runs `v self`: it rebuilds the compiler from its own folder
+(your fork, for example), and VDev picks up the new version when it
+finishes. **Update V** (`v up`, which pulls the latest vlang/v first) is hidden
 unless you turn on `vdev.tools.allowVUp`, and asks before it runs.
 
 ### Modules
 
-The Tools tab lists the modules VPM installed (in `VMODULES`, else
-`~/.vmodules`), with **Update**, **Why** (`v why`: who depends on it) and
-**Remove** (asks first) on each. Above the list:
+VPM is V's package manager. `v install <name>` downloads a module into a
+shared folder (`VMODULES`, else `~/.vmodules`), and from then on every V
+project on this machine can `import` it.
+
+Under **Installed with VPM**, the Actions tab lists these modules: the name,
+the version and, below it, the module's description. Each row has:
+
+- **Update**: `v update <name>`, the module's latest version.
+- **Used by**: `v why <name>`, which project or module requires it. Useful
+  before removing a module you do not remember installing.
+- **Remove**: `v remove <name>`, which deletes its folder (it asks first).
+
+The folder is shown under the list. Above it:
 
 | Button      | Runs                                                 |
 | ----------- | ---------------------------------------------------- |
@@ -294,13 +308,13 @@ The Tools tab lists the modules VPM installed (in `VMODULES`, else
 | Upgrade All | `v upgrade`                                          |
 
 They run from the workspace folder, so VPM records the project's
-dependencies next to its `v.mod`. The list, and the Project view, are read
-again when one of them ends.
+dependencies next to its `v.mod`. The list and the Project view refresh when
+one of them finishes.
 
 ### Create, explore, measure, convert, report
 
-The rest of the Tools tab, by section. Each button is also a command
-(`VDev: ...` in the Command Palette).
+The other buttons of the Actions tab, by section. Each one is also a
+command (`VDev: ...` in the Command Palette).
 
 | Button          | What it does                                                                                                                  |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -318,10 +332,66 @@ The rest of the Tools tab, by section. Each button is also a command
 | JSON to Struct  | V structs for the JSON selected, open or copied, with `@[json: '...']` where names differ, ready for `json2.decode`           |
 | Embed Files...  | `v bin2v`: files as a V module of byte arrays                                                                                 |
 | C to V...       | `v translate` (c2v) on a C file; V downloads and builds c2v the first time. Also in the Explorer's context menu on `.c` files |
+| Image to SVG... | Only with `vdev.vectorize.enabled`: trace an image into an SVG (see Extras)                                                   |
 | Reduce...       | `v reduce`: the smallest program that still gives the same compiler error, for a bug report                                   |
 | Bug Report      | `v bug` with the active file: it asks what you expected, then opens the prefilled issue for vlang/v in your browser           |
 | Playground      | Opens play.vlang.io with the file or the selection. The code goes in the address; it is stored there only if you press Share  |
 | Agent Skills... | `v skills`: add the skills V bundles for coding agents to the project (or for all projects), update or remove them            |
+
+### The V Repo tab
+
+It appears when a workspace folder is a checkout of `vlang/v` or of a fork.
+Everything runs with **the checkout's own compiler** (`v.exe` or `v` at its
+root), each command in its own terminal; findings go to Problems.
+
+| Button         | What it does                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| Rebuild        | `v self`: the checkout's compiler, rebuilt with itself                                                          |
+| Test Compiler  | `v test-self`: the tests of the compiler and of the V library                                                   |
+| Full Suite     | `v test-all`: the long list of checks CI runs for V itself                                                      |
+| Build Tools    | `v build-tools`: every tool in `cmd/tools`                                                                      |
+| Build Examples | `v build-examples`: every program in `examples/`                                                                |
+| Clean Code     | `v test-cleancode`: `v vet` and the format checks over the files CI checks                                      |
+| Format Check   | `v test-fmt`: every `.v` file of the checkout is formatted                                                      |
+| Markdown Check | `v check-md`: the active `.md` file, or the whole checkout (errors only, as CI); problems in Problems           |
+| Vet vlib       | `v vet vlib`: hints over the V library, in Problems                                                             |
+| Missing Docs   | `v missdoc`: public functions without a doc comment in the active file's folder (or all of `vlib`), in Problems |
+| Fetch Upstream | `git fetch` from the remote that points at vlang/v. Nothing is merged or pushed                                 |
+| Fmt Hook       | `v git-fmt-hook`: installs or updates the pre-commit hook that formats `.v` files; removes it when installed    |
+| Bisect...      | Finds the commit that broke a check (below)                                                                     |
+
+Under the buttons, the tab says how far the checkout is behind and ahead of
+`upstream/master` (read from git, without the network; Fetch Upstream
+updates it) and whether the fmt hook is installed.
+
+#### Bisecting a regression
+
+Something works in an old V and fails now. **Bisect...** asks for:
+
+1. **The check**: a command run in the folder of the old V, whose compiler is
+   `./v`. It starts as `./v run "<the active file>"`. Exit code 0 means
+   good, 125 means "this V cannot tell" and anything else means bad, as with
+   `git bisect run`.
+2. **A good commit**: one of the recent tags, or any commit.
+3. **A bad commit**: `HEAD` unless you say otherwise.
+
+VDev builds `cmd/tools/oldv.v` once, out of the checkout, and lists the
+commits between the two (`git rev-list --first-parent`). For each commit
+`oldv` builds that V from the C sources of `vlang/vc` in its own cache
+folder, cloning the history from your checkout: **your checkout and its
+branch are never touched**. The first run fills `oldv`'s cache with `vlang/v` and `vlang/vc` from GitHub; each step
+then takes about a minute.
+
+It checks both ends first, so a check that fails on the good commit (or an
+`oldv` that cannot build V on this machine) is reported instead of blaming a
+wrong commit. Then it halves the range; commits that cannot be built are
+stepped around. The tab shows the progress, with **Stop**; at the end it
+names the first bad commit, with **Open** on GitHub.
+
+`oldv` needs `git`, `wc`, `make` and a C compiler. On Windows, `wc` comes
+with Git for Windows and `make` with MSYS2 (`pacman -S make`); VDev finds
+both in their folders even when they are not on `PATH`. When `cc` is not
+on `PATH`, VDev passes `--cc gcc`.
 
 ### Agents (MCP)
 
@@ -340,28 +410,84 @@ project (`file`):
 
 ```json
 "vdev.actions": [
-	{ "tab": "Project", "label": "Serve", "run": "v run . --port 8080" },
-	{ "tab": "Tools", "label": "V docs", "open": "https://docs.vlang.io" },
+	{ "label": "Serve", "run": "v run . --port 8080" },
+	{ "label": "V docs", "open": "https://docs.vlang.io" },
 	{ "label": "Notes", "file": "NOTES.md", "tooltip": "My notes" }
 ]
 ```
 
-`tab` is `Project` (the default) or `Tools`. To hide a built-in button,
+`tab` is `Actions` (the default) or `V Repo`. To hide a built-in button,
 name it as `Tab: Label` in `vdev.hiddenActions`, e.g.
-`["Project: Watch", "Tools: V Doctor"]`.
+`["Actions: Watch", "Actions: V Doctor"]`. The old tab names `Project` and
+`Tools` are still read as `Actions`.
 
 ### The Project view
 
 - The project's `v.mod`: name and version; hover for the description,
   license and repository; click to open it.
-- **Modules**: every folder with V files, by import path, with its files.
+- **Modules**: every folder with V files, as a tree from the project root,
+  so programs with the same `module main` are told apart by their folder. A
+  module folder shows its import path (or `main`) beside its name and opens
+  to its files; folders with no V files of their own are merged with the
+  next one (`examples/web`).
 - **Dependencies** from `v.mod`, each with its installed version, or a
   warning when it is not installed. Right-click for **Install**,
-  **Update**, **Why** or **Remove**. A dependency counts as installed when
+  **Update**, **Used by** or **Remove**. A dependency counts as installed when
   it is in the project's `modules` folder (`v install --local`) or in
   `VMODULES`.
 
 The view follows new, deleted and renamed files, and changes to `v.mod`.
+
+### Duplicate functions
+
+**Duplicates** (Actions tab, or **VDev: Find Duplicate Functions**) reads
+every function of the project, groups the ones that look alike and opens a
+report in the Markdown preview. It only makes suggestions: no file is
+changed, and no code leaves the machine. A project of a few hundred files
+takes a second; the whole of `vlang/v` (47 000 functions) about fifteen,
+with a Cancel button.
+
+Two functions are alike when they match on 85% of their structure (the kind
+of each token) and 70% of their names and literals. Local variable names do
+not count.
+
+| Class     | What it is                                                                  |
+| --------- | --------------------------------------------------------------------------- |
+| identical | the same tokens and names: only the local variables differ                  |
+| literal   | only literals differ: they are a parameter                                  |
+| variant   | the same structure, with other names                                        |
+| similar   | almost the same structure                                                   |
+| homonym   | the same name in another file with another body, sharing calls and literals |
+
+Each group lists where its functions are (click to open the file at that
+line), both scores, whether they call the same functions, the side effects
+found (database, network, clock, random, screen, file), the differences name
+by name, and where the merged function could go. The report opens with
+**Start with these**, the groups that move as they are, then **Files that
+copy each other**. Two copies that call a function of their own module
+(`notify` in two folders) are not one function yet: the report says so.
+
+Left out: `_test.v` files, `tests`/`testdata`, generated and vendored files
+(`thirdparty`, `vendor`), VPM's `modules`, functions under 40 tokens, and
+platform variants of one file (`os_windows.c.v` and `os_nix.c.v`,
+`atomics.amd64.v` and `atomics.i386.v`), which repeat by design.
+
+It does not find the same logic written another way, repeated blocks
+inside functions that differ as a whole, SQL or C. Side effects are guessed
+from the names of the functions called, so "none found" does not prove a
+function is pure.
+
+A group that stays as it is goes in `.vdev/duplicates.json` at the project
+root, with the id the report gives it, a verdict and the reason:
+
+```json
+{ "decisions": [{ "id": "0123456789ab", "verdict": "keep", "reason": "differ on purpose" }] }
+```
+
+The verdict is `keep`, `false` (not alike after all) or `domain` (alike by
+the shape of the problem). The id comes from the functions' text: when one
+of them changes, the group shows up again and the old decision is reported
+as outdated.
 
 ### The TODOs view
 
@@ -376,6 +502,86 @@ The project is read the first time the view is shown (a few seconds for
 the whole `vlang/v` repository, without blocking the editor); after that,
 saving a file updates only that file. The view's badge shows the count.
 Change the words in `vdev.todos.markers`.
+
+## Extras (off by default)
+
+Each one is turned on by a setting.
+
+### Markdown, checked like `v check-md`
+
+With `vdev.markdown.check` on, Markdown files are checked as you type the
+way `v check-md` checks the Markdown of vlang/v in its CI, so what passes
+here passes there:
+
+- **Line length**, in bytes as V counts them: 100 for prose (an error), 120
+  in code blocks and ` ```v ` examples, 160 in tables, 250 after `https` in a
+  line with a link (warnings).
+- **Anchors**: `[text](#anchor)` with no heading or `<a id="anchor"/>` to go
+  to, or with two of them. Anchors come from headings the way `check-md`
+  makes them (`## Hello, World` is `#hello-world`).
+- **The words after ` ```v `**: `compile`, `cgen`, `globals`, `live`,
+  `shared`, `failcompile`, `oksyntax`, `okfmt`, `badsyntax`, `nofmt`, and
+  `ignore` or `wip` alone. Any other word is an error, as in `check-md`.
+- **Examples `v fmt` would change**: checked when the file opens and when it
+  is saved (each example once a session, four at a time). The quick fix
+  **Format this example with v fmt** rewrites it; **VDev: Format the V
+  Examples of This Markdown File** does them all. Examples marked `nofmt`,
+  `ignore`, `wip` or `badsyntax` are left alone.
+
+Files that `check-md` skips are skipped here too: those matched by a
+`.vcheckignore` (in the file's folder or any folder up to the repository
+root), changelogs, and `thirdparty` and `testdata` folders.
+
+Compiling the examples is left to `v check-md` itself (in the V Repo tab,
+**Markdown Check**): it takes seconds per example.
+
+General Markdown style (blank lines around lists, a language on every code
+block...) is not checked: vlang/v does not follow those rules, and
+extensions such as markdownlint already do it.
+
+### Image to SVG
+
+With `vdev.vectorize.enabled` on, **Image to SVG...** appears in the Actions
+tab (Convert), in the Command Palette and in the Explorer's context menu on
+PNG, JPEG, WebP, GIF, BMP and AVIF files. Type a file name (`icon.png`) or a
+path; a bare name is searched in the workspace.
+
+The panel shows the original and the vector side by side, over a
+checkerboard so you can see the background is transparent:
+
+| Control                      | What it does                                                             |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| Colors                       | `1` traces one flat silhouette (line art); more gives a layer per color  |
+| Background threshold         | How far from the background color a pixel must be to count as art        |
+| Detail                       | Largest error, in pixels, of the simplified curve; `0` keeps every point |
+| Minimum area                 | Specks smaller than this (px²) are dropped                               |
+| Drop what touches the border | Removes the frame of a square icon and keeps the drawing inside          |
+| No base silhouette           | With several colors, no solid shape under the color layers               |
+| Silhouette color             | With one color, its fill; **automatic** uses the art's mean color        |
+
+**Save SVG...** writes the file (next to the image by default); **Copy**
+puts the SVG on the clipboard. Images over 2.2 megapixels are scaled down
+for tracing. The starting values come from `vdev.vectorize.colors`,
+`vdev.vectorize.threshold`, `vdev.vectorize.detail` and
+`vdev.vectorize.minArea`.
+
+### Themes
+
+**VDev Dark** and **VDev Light** (Preferences: Color Theme) use the colors
+of V's documentation: navy and steel blue, with a peach accent. Keywords are
+orange, functions gold, strings green and fields lilac in the dark theme;
+the light theme uses deeper tones of the same idea.
+
+Both give V's own syntax its own colors: compile-time code (`$if`, `$for`,
+`$embed_file`, `@FN`, `@VMODROOT`...), attributes (`@[heap]`,
+`@['/path'; post]`), C interop (`C.` and `#flag`/`#include`), module names,
+and `?` and `!`. In V HTML templates, `@if`, `@for` and `@include` get the
+compile-time color. Other themes still color these, as keywords and
+preprocessor lines (`keyword.control.comptime.v`, `meta.preprocessor.v`...).
+
+The **Dark** / **Light** button at the right of the status bar switches
+between the two (also **VDev: Switch Between VDev Dark and Light**). From
+another theme it picks the VDev theme of the same kind.
 
 ## Settings
 
@@ -398,13 +604,19 @@ Change the words in `vdev.todos.markers`.
 | `vdev.debug.lldbDapPath`         | empty   | Path to `lldb-dap`. Empty: the first on `PATH`          |
 | `vdev.actions`                   | `[]`    | Your own panel buttons (see Your own buttons)           |
 | `vdev.hiddenActions`             | `[]`    | Built-in buttons to hide, as `Tab: Label`               |
-| `vdev.tools.allowVUp`            | off     | Show Update V (`v up`) in the Tools tab                 |
+| `vdev.tools.allowVUp`            | off     | Show Update V (`v up`) in the Actions tab               |
 | `vdev.todos.markers`             | 5 words | Words the TODOs view looks for                          |
 | `vdev.cInterop.checkPaths`       | on      | Warn about `#include`/`#flag` paths that do not exist   |
 | `vdev.routes.baseUrl`            | empty   | Where the veb app answers, for the Routes view          |
 | `vdev.newProject.agentsMd`       | off     | New Project and Init Here also write `AGENTS.md`        |
 | `vdev.agents.mcp`                | on      | Offer `v mcp serve` to VS Code's agents                 |
 | `vdev.agents.mcpReadOnly`        | off     | Start it with `--read-only`                             |
+| `vdev.markdown.check`            | off     | Check Markdown like `v check-md` (see Extras)           |
+| `vdev.vectorize.enabled`         | off     | Show Image to SVG (see Extras)                          |
+| `vdev.vectorize.colors`          | 1       | Colors Image to SVG starts with                         |
+| `vdev.vectorize.threshold`       | 0.28    | Background threshold it starts with                     |
+| `vdev.vectorize.detail`          | 0.5     | Detail it starts with                                   |
+| `vdev.vectorize.minArea`         | 12      | Minimum area it starts with                             |
 
 Inlay hints as a whole follow VS Code's own `editor.inlayHints.enabled`.
 To format on save, use VS Code's `editor.formatOnSave`; to organize imports
@@ -415,10 +627,14 @@ on save, add `"source.organizeImports": "explicit"` to
 
 VDev uses the first `v` on `PATH`. To use another one, set
 `vdev.executablePath`, for example to `${workspaceFolder}/v` or `~/v/v`.
-**Rebuild V** in the Tools tab refreshes VDev by itself; after rebuilding V
+**Rebuild V** in the Actions tab refreshes VDev by itself; after rebuilding V
 elsewhere, run **VDev: Refresh Toolchain**.
 
-## Another V extension is enabled
+## Conflict with the official V extension
 
-VDev and the official V extension both handle `.v` files. Use **Show
-Extension** in the warning, then **Disable (Workspace)** on the V extension.
+VDev and the official V extension (`vlanguage.vscode-vlang`) both register
+the `v` language, its grammar and `.v` files, so with both on you get every
+hover, completion and error twice. VDev does not try to share the work: when
+it finds the official extension enabled, it warns you once per workspace.
+Click **Show Extension** in the warning, then **Disable (Workspace)** on the
+official extension. **Don't Warn Again** stops the warning everywhere.

@@ -157,3 +157,50 @@ export function localModules(root: string, depth = 4, limit = 500): LocalModule[
 	visit(root, "", depth)
 	return found
 }
+
+/** A folder of the project in the Project view: the module it holds, if
+ * any, and the folders under it that hold modules. */
+export interface ModuleFolder {
+	/** As shown: the folder's name, or a chain like `examples/web` when the
+	 * folders between hold nothing of their own. */
+	label: string
+	/** Relative to the project root, with `/`. */
+	relative: string
+	module?: LocalModule
+	children: ModuleFolder[]
+}
+
+/** The project's modules as the folders they live in, from the root down,
+ * so many `main` programs (one per example) read by where they are. The
+ * root's own module is not a folder: the caller shows it on its own. Folders
+ * are sorted by name; a folder with no V files and a single subfolder is
+ * merged with it (`a/b`). */
+export function moduleFolders(modules: readonly LocalModule[]): ModuleFolder[] {
+	const root: ModuleFolder = { label: "", relative: "", children: [] }
+	for (const module of modules) {
+		if (!module.relative) continue
+		let node = root
+		for (const part of module.relative.split("/")) {
+			const relative = node.relative ? `${node.relative}/${part}` : part
+			let child = node.children.find((candidate) => candidate.relative === relative)
+			if (!child) {
+				child = { label: part, relative, children: [] }
+				node.children.push(child)
+			}
+			node = child
+		}
+		node.module = module
+	}
+	const tidy = (folder: ModuleFolder): ModuleFolder => {
+		let current = folder
+		while (!current.module && current.children.length === 1) {
+			const only = current.children[0] as ModuleFolder
+			current = { ...only, label: `${current.label}/${only.label}` }
+		}
+		current.children = current.children
+			.map(tidy)
+			.sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }))
+		return current
+	}
+	return tidy(root).children
+}

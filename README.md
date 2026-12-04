@@ -31,17 +31,25 @@ testing, debugging and the side panel work.
 - Debugging with GDB 14+ or lldb-dap, no C/C++ extension needed, with pretty
   printers for V strings, arrays and maps.
 - Syntax highlighting and snippets for `.v`, `.vsh` and `v.mod`.
-- A VDev icon in the activity bar with a side panel: the Project tab has the
-  build profile and the commands; the Tools tab has the Doctor (is this
-  machine ready for V?), Rebuild V (`v self`) and the VPM modules; your own
-  buttons go in either. The V Repo tab, inside a checkout of `vlang/v`,
-  comes next.
+- A VDev icon in the activity bar with a side panel: the Actions tab has the
+  build profile and every button (commands, Rebuild V, the VPM modules,
+  your own buttons); the Environment tab has the Doctor (is this machine
+  ready for V?) and the paths and versions of the toolchain. Inside a checkout of `vlang/v` (or a fork), the V
+  Repo tab rebuilds and tests the compiler, runs the checks CI runs
+  (results in Problems), fetches vlang/v, installs the fmt hook and bisects
+  a regression with `oldv`.
 - The Project view (`v.mod`, modules, dependencies) and the TODOs view
   (markers in V comments only).
 - One status bar item with the V version in use; it opens the Doctor.
 - A warning when the official V extension (`vlanguage.vscode-vlang`) is also
   enabled: both handle `.v` files, so disable it in the workspace.
 - The help (`?` in the panel title) opens in its own tab.
+- Extras, each off until its setting is on: Markdown checked as you type the
+  way `v check-md` checks vlang/v (line length, anchors, ` ```v ` words,
+  examples `v fmt` would change, with a fix), and Image to SVG (icons and
+  sprites for `gg` and `ui`).
+- The VDev Dark and VDev Light themes, with colors for V's compile-time code,
+  attributes and C interop.
 
 ## Settings
 
@@ -61,8 +69,9 @@ npm test             # typecheck, lint, format check, unit tests
 npm run test:vscode  # end-to-end checks in a real VS Code
 npm run test:engine  # the language features, in a real VS Code with a real V
 npm run test:run     # run, tasks, Testing view, coverage, GDB and lldb-dap sessions
-npm run package      # produces v-dev-<version>.vsix
-code --install-extension v-dev-0.0.4.vsix
+npm run test:vrepo   # the V Repo tab, on a checkout of vlang/v (V_CHECKOUT, default ../vlang)
+npm run package      # produces dist/v-dev-<version>.vsix
+code --install-extension dist/v-dev-0.0.11.vsix
 ```
 
 ## License

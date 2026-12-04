@@ -1,6 +1,6 @@
 // The tabs of the side panel. No `vscode` here.
 
-export type TabId = "project" | "tools" | "vrepo"
+export type TabId = "actions" | "environment" | "vrepo"
 
 export interface Tab {
 	id: TabId
@@ -17,14 +17,14 @@ export interface PanelContext {
 /** The tabs to show, in order. The V Repo tab exists only inside a V checkout. */
 export function panelTabs(context: PanelContext): Tab[] {
 	const tabs: Tab[] = [
-		{ id: "project", label: "Project", empty: "Open a V project to run, build and test it." },
-		{ id: "tools", label: "Tools", empty: "Open a folder to use the tools." },
+		{ id: "actions", label: "Actions", empty: "Open a V project to run, build and test it." },
+		{ id: "environment", label: "Environment", empty: "Open a folder to check the toolchain." },
 	]
 	if (context.vRepository) {
 		tabs.push({
 			id: "vrepo",
 			label: "V Repo",
-			empty: "Compiler builds and the test suites arrive here.",
+			empty: "Open the checkout of vlang/v to rebuild and test the compiler.",
 		})
 	}
 	return tabs
@@ -32,7 +32,7 @@ export function panelTabs(context: PanelContext): Tab[] {
 
 /** The tab to open: the remembered one if it still exists, else the first. */
 export function initialTab(tabs: readonly Tab[], remembered: string | undefined): TabId {
-	return tabs.find((tab) => tab.id === remembered)?.id ?? tabs[0]?.id ?? "project"
+	return tabs.find((tab) => tab.id === remembered)?.id ?? tabs[0]?.id ?? "actions"
 }
 
 /** A button of the panel. A built-in one runs a VS Code command; one of
@@ -56,7 +56,14 @@ export interface PanelAction {
 	when?: string
 }
 
-const tabLabels: Record<TabId, string> = { project: "Project", tools: "Tools", vrepo: "V Repo" }
+const tabLabels: Record<TabId, string> = {
+	actions: "Actions",
+	environment: "Environment",
+	vrepo: "V Repo",
+}
+
+/** Older tab names, still read in `vdev.actions` and `vdev.hiddenActions`. */
+const legacyTabs: Record<string, TabId> = { project: "actions", tools: "actions" }
 
 /** How `vdev.hiddenActions` names a button: `Tab: Label`. */
 export function actionKey(action: Pick<PanelAction, "tab" | "label">): string {
@@ -82,15 +89,24 @@ export const builtinActions: readonly PanelAction[] = [
 		["fmt", "Format", "vdev.format", "v fmt -w .: format every file of the project"],
 	].map(([id, label, command, tooltip]): PanelAction => ({
 		id: id as string,
-		tab: "project",
+		tab: "actions",
 		section: "Commands",
 		label: label as string,
 		command: command as string,
 		tooltip: tooltip as string,
 	})),
 	{
+		id: "duplicates",
+		tab: "actions",
+		section: "Analyze",
+		label: "Duplicates",
+		command: "vdev.duplicates",
+		tooltip:
+			"Functions that look alike across the project, grouped, in a report. Only suggestions: no file changes",
+	},
+	{
 		id: "rebuildV",
-		tab: "tools",
+		tab: "actions",
 		section: "Toolchain",
 		label: "Rebuild V",
 		command: "vdev.rebuildV",
@@ -98,7 +114,7 @@ export const builtinActions: readonly PanelAction[] = [
 	},
 	{
 		id: "updateV",
-		tab: "tools",
+		tab: "actions",
 		section: "Toolchain",
 		label: "Update V",
 		command: "vdev.updateV",
@@ -107,7 +123,7 @@ export const builtinActions: readonly PanelAction[] = [
 	},
 	{
 		id: "doctorReport",
-		tab: "tools",
+		tab: "actions",
 		section: "Toolchain",
 		label: "V Doctor",
 		command: "vdev.doctorReport",
@@ -115,7 +131,7 @@ export const builtinActions: readonly PanelAction[] = [
 	},
 	{
 		id: "installModule",
-		tab: "tools",
+		tab: "actions",
 		section: "Modules",
 		label: "Install...",
 		command: "vdev.modules.install",
@@ -123,7 +139,7 @@ export const builtinActions: readonly PanelAction[] = [
 	},
 	{
 		id: "searchModules",
-		tab: "tools",
+		tab: "actions",
 		section: "Modules",
 		label: "Search...",
 		command: "vdev.modules.search",
@@ -131,7 +147,7 @@ export const builtinActions: readonly PanelAction[] = [
 	},
 	{
 		id: "outdatedModules",
-		tab: "tools",
+		tab: "actions",
 		section: "Modules",
 		label: "Outdated",
 		command: "vdev.modules.outdated",
@@ -139,7 +155,7 @@ export const builtinActions: readonly PanelAction[] = [
 	},
 	{
 		id: "upgradeModules",
-		tab: "tools",
+		tab: "actions",
 		section: "Modules",
 		label: "Upgrade All",
 		command: "vdev.modules.upgrade",
@@ -276,7 +292,118 @@ export const builtinActions: readonly PanelAction[] = [
 		] as const
 	).map(([section, id, label, command, tooltip]): PanelAction => ({
 		id,
-		tab: "tools",
+		tab: "actions",
+		section,
+		label,
+		command,
+		tooltip,
+	})),
+	{
+		id: "vectorize",
+		tab: "actions",
+		section: "Convert",
+		label: "Image to SVG...",
+		command: "vdev.vectorize",
+		tooltip: "Trace a PNG, JPEG, WebP or GIF into an SVG with a transparent background",
+		when: "vectorize.enabled",
+	},
+	...(
+		[
+			[
+				"Compiler",
+				"repoSelf",
+				"Rebuild",
+				"vdev.vrepo.self",
+				"v self: rebuild this checkout's compiler with itself",
+			],
+			[
+				"Compiler",
+				"repoTestSelf",
+				"Test Compiler",
+				"vdev.vrepo.testSelf",
+				"v test-self: the tests of the compiler and the V library",
+			],
+			[
+				"Compiler",
+				"repoTestAll",
+				"Full Suite",
+				"vdev.vrepo.testAll",
+				"v test-all: the long list of checks CI runs for V itself",
+			],
+			[
+				"Compiler",
+				"repoBuildTools",
+				"Build Tools",
+				"vdev.vrepo.buildTools",
+				"v build-tools: compile every tool in cmd/tools",
+			],
+			[
+				"Compiler",
+				"repoBuildExamples",
+				"Build Examples",
+				"vdev.vrepo.buildExamples",
+				"v build-examples: compile every program in examples/",
+			],
+			[
+				"Checks",
+				"repoCleanCode",
+				"Clean Code",
+				"vdev.vrepo.cleanCode",
+				"v test-cleancode: vet and fmt checks over the files CI checks",
+			],
+			[
+				"Checks",
+				"repoTestFmt",
+				"Format Check",
+				"vdev.vrepo.testFmt",
+				"v test-fmt: every .v file of the checkout is formatted",
+			],
+			[
+				"Checks",
+				"repoCheckMd",
+				"Markdown Check",
+				"vdev.vrepo.checkMd",
+				"v check-md: the active .md file, or the whole checkout; errors go to Problems",
+			],
+			[
+				"Checks",
+				"repoVetVlib",
+				"Vet vlib",
+				"vdev.vrepo.vetVlib",
+				"v vet vlib: hints over the V library, in Problems",
+			],
+			[
+				"Checks",
+				"repoMissingDocs",
+				"Missing Docs",
+				"vdev.vrepo.missingDocs",
+				"v missdoc: pub functions without a doc comment, in the active file's folder (or vlib), in Problems",
+			],
+			[
+				"Git",
+				"repoFetch",
+				"Fetch Upstream",
+				"vdev.vrepo.fetchUpstream",
+				"git fetch from vlang/v. Nothing is merged or pushed",
+			],
+			[
+				"Git",
+				"repoHook",
+				"Fmt Hook",
+				"vdev.vrepo.fmtHook",
+				"v git-fmt-hook: install, update or remove the pre-commit hook that formats .v files",
+			],
+			[
+				"Git",
+				"repoBisect",
+				"Bisect...",
+				"vdev.vrepo.bisect",
+				"Find the commit that broke a check: oldv builds the V of each commit, the panel halves the range",
+			],
+		] as const
+	).map(([section, id, label, command, tooltip]): PanelAction => ({
+		id,
+		tab: "vrepo",
 		section,
 		label,
 		command,
@@ -284,9 +411,72 @@ export const builtinActions: readonly PanelAction[] = [
 	})),
 ]
 
-/** The Project tab's buttons, in order. */
+/** The icon of each built-in button: a file of `media/icons/` (Tabler
+ * Icons, filled), without `.svg`. */
+const builtinIcons: Record<string, string> = {
+	run: "player-play",
+	debug: "bug",
+	build: "assembly",
+	test: "flask",
+	watch: "eye",
+	check: "circle-check",
+	vet: "zoom-check",
+	fmt: "writing",
+	duplicates: "copy",
+	rebuildV: "settings",
+	updateV: "arrow-up-circle",
+	doctorReport: "medical-cross",
+	installModule: "download",
+	searchModules: "search",
+	outdatedModules: "clock",
+	upgradeModules: "arrow-big-up-lines",
+	newProject: "square-rounded-plus",
+	initProject: "folder",
+	scratch: "pencil",
+	moduleDocs: "book",
+	vlibDocs: "library",
+	where: "map-pin",
+	repl: "keyboard",
+	generatedC: "file-code",
+	profile: "gauge",
+	timings: "hourglass",
+	compare: "scale",
+	jsonToStruct: "transform",
+	bin2v: "file-digit",
+	translateC: "replace",
+	reduce: "filter",
+	bugReport: "message-report",
+	playground: "send",
+	skills: "sparkles",
+	vectorize: "photo",
+	repoSelf: "automatic-gearbox",
+	repoTestSelf: "test-pipe-2",
+	repoTestAll: "flask-2",
+	repoBuildTools: "stack-2",
+	repoBuildExamples: "layout-grid",
+	repoCleanCode: "shield-check",
+	repoTestFmt: "square-check",
+	repoCheckMd: "file-text",
+	repoVetVlib: "zoom-scan",
+	repoMissingDocs: "file-unknown",
+	repoFetch: "circle-arrow-down",
+	repoHook: "link",
+	repoBisect: "binary-tree",
+}
+
+/** The icon of a button: its own for a built-in one; for one of yours, by
+ * what it does (run, open a URL, open a file). */
+export function actionIcon(action: PanelAction): string {
+	const own = builtinIcons[action.id]
+	if (own) return own
+	if (action.run) return "bolt"
+	if (action.open) return "external-link"
+	return "file"
+}
+
+/** The Actions tab's buttons, in order. */
 export const projectActions: readonly PanelAction[] = builtinActions.filter(
-	(action) => action.tab === "project",
+	(action) => action.tab === "actions",
 )
 
 /** Reads `vdev.actions`. Entries that are not usable are skipped and reported. */
@@ -309,10 +499,14 @@ export function userActions(configured: unknown): { actions: PanelAction[]; prob
 			problems.push(`${where} has no label.`)
 			continue
 		}
-		const tabName = (text("tab") ?? "Project").toLowerCase()
-		const tab = (Object.keys(tabLabels) as TabId[]).find(
-			(id) => id === tabName || tabLabels[id].toLowerCase() === tabName,
-		)
+		const tabName = (text("tab") ?? "Actions").toLowerCase()
+		const tab =
+			legacyTabs[tabName] ??
+			(Object.keys(tabLabels) as TabId[]).find(
+				(id) =>
+					id !== "environment" &&
+					(id === tabName || tabLabels[id].toLowerCase() === tabName),
+			)
 		if (!tab) {
 			problems.push(`${where}: unknown tab "${text("tab")}".`)
 			continue
@@ -348,11 +542,22 @@ export function visibleActions(
 	hidden: readonly string[],
 	enabled: (setting: string) => boolean = () => false,
 ): PanelAction[] {
-	const hide = new Set(hidden.map((key) => key.trim().toLowerCase()))
+	const hide = new Set(hidden.map((key) => hiddenKey(key)))
 	return [...builtinActions, ...user].filter(
 		(action) =>
-			!hide.has(actionKey(action).toLowerCase()) && (!action.when || enabled(action.when)),
+			!hide.has(hiddenKey(actionKey(action))) && (!action.when || enabled(action.when)),
 	)
+}
+
+/** A `Tab: Label` key, lower case, with an older tab name read as today's. */
+function hiddenKey(key: string): string {
+	const text = key.trim().toLowerCase()
+	const colon = text.indexOf(":")
+	if (colon < 0) return text
+	const tab = text.slice(0, colon).trim()
+	const label = text.slice(colon + 1).trim()
+	const id = legacyTabs[tab]
+	return `${id ? tabLabels[id].toLowerCase() : tab}: ${label}`
 }
 
 /** The action to mark as last used: the remembered one if it still exists. */

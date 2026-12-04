@@ -56,7 +56,7 @@ export async function run(): Promise<void> {
 	step(`the Doctor probes the toolchain (${report.verdict})`)
 
 	await vscode.commands.executeCommand("vdev.doctor")
-	step("the Doctor command opens the Tools tab")
+	step("the Doctor command opens the Environment tab")
 
 	// Panel buttons
 	const actions = api.panel.actions()
@@ -92,7 +92,21 @@ export async function run(): Promise<void> {
 			.getChildren(modulesNode)
 			.map((node) => String(api.project.getTreeItem(node).label))
 			.sort(),
-		["extras", "lib", "main", "web"],
+		["examples", "extras", "lib", "main", "web"],
+	)
+	const examples = api.project
+		.getChildren(modulesNode)
+		.find((node) => api.project.getTreeItem(node).label === "examples")
+	assert.ok(examples)
+	assert.deepEqual(
+		api.project.getChildren(examples).map((node) => {
+			const item = api.project.getTreeItem(node)
+			return [item.label, item.description]
+		}),
+		[
+			["one", "main"],
+			["two", "main"],
+		],
 	)
 	const dependency = api.project.getChildren(dependenciesNode)[0]
 	assert.ok(dependency)
@@ -100,7 +114,7 @@ export async function run(): Promise<void> {
 	assert.equal(dependencyItem.label, "nothere")
 	assert.equal(dependencyItem.contextValue, "dependency.missing")
 	assert.match(String(dependencyItem.description), /not installed, wants 1\.0/)
-	step("the Project view shows v.mod, the modules and a missing dependency")
+	step("the Project view shows v.mod, the modules by folder and a missing dependency")
 
 	// TODOs
 	const main = path.join(root, "main.v")
@@ -144,7 +158,7 @@ export async function run(): Promise<void> {
 	step("V Doctor runs `v doctor` as a task")
 
 	assert.ok(fs.existsSync(api.modules.folder) || api.modules.installed().length === 0)
-	step(`the Tools tab reads ${api.modules.installed().length} installed module(s)`)
+	step(`the Actions tab reads ${api.modules.installed().length} installed module(s)`)
 
 	// Phase 4: language extras
 	const colorsFile = vscode.Uri.file(path.join(root, "extras", "extras.v"))
@@ -276,6 +290,20 @@ export async function run(): Promise<void> {
 	assert.match(fs.readFileSync(docs, "utf8"), /fn one\(\) int/)
 	step("Module Docs writes the module's v doc as Markdown")
 
+	const duplicates = await vscode.commands.executeCommand<string>("vdev.duplicates")
+	const duplicatesReport = fs.readFileSync(duplicates, "utf8")
+	assert.match(duplicatesReport, /^# Duplicate functions/)
+	assert.match(
+		duplicatesReport,
+		/identical, 2 places, 11 lines: \[`sum`\]\([^)]*#L\d+\), \[`sum`\]\([^)]*#L\d+\)/,
+	)
+	// Relative links: the Markdown preview opens no `file:` link.
+	assert.match(
+		duplicatesReport,
+		/\[examples\/one\/main\.v:3\]\(\.\.\/[^)]*examples\/one\/main\.v#L3\)/,
+	)
+	step("Duplicates finds the copied function and links both places")
+
 	const mainDoc = await vscode.workspace.openTextDocument(main)
 	const mainEditor = await vscode.window.showTextDocument(mainDoc)
 	const printLine = mainDoc
@@ -313,4 +341,104 @@ export async function run(): Promise<void> {
 	assert.ok(fs.existsSync(path.join(created, "v.mod")))
 	assert.match(fs.readFileSync(path.join(created, "main.v"), "utf8"), /gg\.new_context/)
 	step("New Project makes a gg project with v new")
+
+	await phase6(api, root)
+}
+
+/** The extras of phase 6: grammar scopes, themes, check-md, Image to SVG. */
+async function phase6(api: VDevApi, root: string): Promise<void> {
+	const grammarFile = vscode.Uri.file(path.join(root, "extras", "grammar.v"))
+	await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(grammarFile))
+	const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+		"_workbench.captureSyntaxTokens",
+		grammarFile,
+	)
+	const scopeOf = (text: string) => tokens.find((token) => token.c === text)?.t ?? ""
+	assert.match(
+		scopeOf("$if"),
+		/keyword\.control\.comptime\.v/,
+		JSON.stringify(tokens.slice(0, 60)),
+	)
+	assert.match(scopeOf("@FN"), /variable\.language\.comptime\.v/)
+	assert.match(scopeOf("heap"), /storage\.modifier\.attribute\.v/)
+	const extrasTokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+		"_workbench.captureSyntaxTokens",
+		vscode.Uri.file(path.join(root, "extras", "extras.v")),
+	)
+	const extrasScope = (text: string) => extrasTokens.find((token) => token.c === text)?.t ?? ""
+	assert.match(extrasScope("C"), /entity\.name\.namespace\.c\.v/)
+	assert.match(extrasScope("flag"), /keyword\.control\.directive\.v/)
+	step("the grammar scopes $if, @FN, @[heap], C. and #flag on their own")
+
+	const workbench = vscode.workspace.getConfiguration("workbench")
+	await workbench.update("colorTheme", "VDev Light", vscode.ConfigurationTarget.Global)
+	await waitFor(
+		() =>
+			vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Light ? true : undefined,
+		"VDev Light",
+	)
+	await workbench.update("colorTheme", "VDev Dark", vscode.ConfigurationTarget.Global)
+	await waitFor(
+		() =>
+			vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Dark ? true : undefined,
+		"VDev Dark",
+	)
+	step("the VDev Light and VDev Dark themes load")
+
+	const guide = vscode.Uri.file(path.join(root, "docs", "guide.md"))
+	const skipped = vscode.Uri.file(path.join(root, "docs", "skipped.md"))
+	const guideDoc = await vscode.workspace.openTextDocument(guide)
+	await vscode.workspace.openTextDocument(skipped)
+	await new Promise((resolve) => setTimeout(resolve, 1000))
+	const checkMd = (uri: vscode.Uri) =>
+		vscode.languages.getDiagnostics(uri).filter((d) => d.source === "check-md")
+	assert.equal(checkMd(guide).length, 0, "off by default")
+	await vscode.workspace
+		.getConfiguration("vdev.markdown")
+		.update("check", true, vscode.ConfigurationTarget.Workspace)
+	const found = await waitFor(() => {
+		const list = checkMd(guide)
+		return list.some((d) => d.code === "fmt") ? list : undefined
+	}, "check-md problems with v fmt")
+	const lines = (code: string) =>
+		found.filter((d) => d.code === code).map((d) => d.range.start.line)
+	assert.deepEqual(lines("line-length"), [4])
+	assert.deepEqual(lines("anchor"), [2])
+	assert.deepEqual(lines("fence"), [6])
+	assert.deepEqual(lines("fmt"), [10], "only the unformatted example")
+	assert.match(found.find((d) => d.code === "anchor")!.message, /#missing/)
+	assert.equal(checkMd(skipped).length, 0, ".vcheckignore is respected")
+	step("check-md: line length, anchors, ```v words and v fmt; .vcheckignore skips")
+
+	await vscode.window.showTextDocument(guideDoc)
+	const fmtProblem = found.find((d) => d.code === "fmt")!
+	const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+		"vscode.executeCodeActionProvider",
+		guide,
+		fmtProblem.range,
+	)
+	const fix = actions.find((action) => action.title === "Format this example with v fmt")
+	assert.ok(fix?.edit, "the quick fix")
+	await vscode.workspace.applyEdit(fix.edit)
+	assert.equal(
+		guideDoc.getText().split(/\r?\n/).slice(11, 14).join("\n"),
+		"fn main() {\n\tprintln('hi')\n}",
+	)
+	await waitFor(
+		() => (checkMd(guide).some((d) => d.code === "fmt") ? undefined : true),
+		"the fmt problem to go",
+	)
+	await guideDoc.save()
+	step("the quick fix formats the example with v fmt")
+
+	await vscode.workspace
+		.getConfiguration("vdev.vectorize")
+		.update("enabled", true, vscode.ConfigurationTarget.Workspace)
+	await vscode.commands.executeCommand("vdev.vectorize", "logo.png")
+	const traced = await waitFor(() => api.vectorizer.lastResult, "the traced image", 60_000)
+	assert.equal(traced.width, 48)
+	assert.equal(traced.height, 40)
+	assert.equal(traced.layers, 1)
+	assert.ok(traced.shapes >= 1)
+	step(`Image to SVG finds logo.png by name and traces it (${traced.shapes} shape)`)
 }

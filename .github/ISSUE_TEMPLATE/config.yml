@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A problem with V itself (the compiler or vlib)
+    url: https://github.com/vlang/v/issues
+    about: Bugs in V belong in the V repository.
+  - name: V Discord
+    url: https://discord.gg/vlang
+    about: Questions and chat about V.

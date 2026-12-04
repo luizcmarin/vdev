@@ -3,7 +3,14 @@ import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
 import { after, before, describe, it } from "node:test"
-import { installedModules, localModules, resolveDependencies, vmodulesPath } from "./vmodules"
+import {
+	installedModules,
+	type LocalModule,
+	localModules,
+	moduleFolders,
+	resolveDependencies,
+	vmodulesPath,
+} from "./vmodules"
 
 let root: string
 
@@ -120,5 +127,51 @@ describe("localModules", () => {
 	it("names the root after the module it declares", () => {
 		const modules = localModules(path.join(root, "vmodules", "markdown"))
 		assert.equal(modules[0]?.name, "markdown")
+	})
+})
+
+describe("moduleFolders", () => {
+	const module = (name: string, relative: string): LocalModule => ({
+		name,
+		relative,
+		dir: relative,
+		files: [],
+	})
+	const shape = (folders: ReturnType<typeof moduleFolders>): unknown[] =>
+		folders.map((folder) => [folder.label, folder.module?.name ?? null, shape(folder.children)])
+
+	it("groups the programs of a project by the folders they are in", () => {
+		const folders = moduleFolders([
+			module("main", ""),
+			module("main", "examples/web/server"),
+			module("main", "examples/web/client"),
+			module("main", "examples/hello"),
+			module("util", "util"),
+			module("util.deep", "util/deep"),
+			module("main", "tools/gen/cmd"),
+		])
+		assert.deepEqual(shape(folders), [
+			[
+				"examples",
+				null,
+				[
+					["hello", "main", []],
+					[
+						"web",
+						null,
+						[
+							["client", "main", []],
+							["server", "main", []],
+						],
+					],
+				],
+			],
+			["tools/gen/cmd", "main", []],
+			["util", "util", [["deep", "util.deep", []]]],
+		])
+	})
+
+	it("leaves the root's own module to the caller", () => {
+		assert.deepEqual(moduleFolders([module("main", "")]), [])
 	})
 })

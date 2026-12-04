@@ -20,7 +20,14 @@ Rules for anyone (human or agent) changing this repository.
   commands, also `npm run test:vscode`; for the language features (`src/core/`
   engine, `src/language/`), also `npm run test:engine`; for running, tasks,
   tests and debugging (`src/run/`, `debug/`), also `npm run test:run` (it
-  needs GDB 14+ and lldb-dap on PATH to cover both debuggers).
+  needs GDB 14+ and lldb-dap on PATH to cover both debuggers); for the V Repo
+  tab (`src/vrepo/`), also `npm run test:vrepo` on a built checkout of vlang/v.
+- **Webview scripts that need a bundle live in `webview/`** (DOM types, their
+  own `tsconfig.json`); `npm run build` bundles them to `dist/`. What they
+  compute stays in `src/core/`, tested there.
+- **Extras stay off until their setting is on** (`vdev.markdown.check`,
+  `vdev.vectorize.enabled`): a command, menu or button of an extra carries
+  that setting in its `when`.
 - **Language features live in `src/core/engine.ts`** (no `vscode`, positions
   are zero-based lines and UTF-16 characters); `src/language/` only converts
   to and from VS Code objects.

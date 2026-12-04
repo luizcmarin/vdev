@@ -40,13 +40,10 @@ for (const button of document.querySelectorAll("[data-module]")) {
 	})
 }
 
-// Keep the open "Paths and versions" across redraws.
-const facts = document.querySelector("details.facts")
-if (facts) {
-	facts.open = Boolean(vscode.getState()?.factsOpen)
-	facts.addEventListener("toggle", () => {
-		vscode.setState({ ...vscode.getState(), factsOpen: facts.open })
-	})
+for (const button of document.querySelectorAll("[data-repo]")) {
+	button.addEventListener("click", () =>
+		vscode.postMessage({ type: "repo", repo: button.dataset.repo }),
+	)
 }
 
 window.addEventListener("message", (event) => {

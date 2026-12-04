@@ -182,3 +182,12 @@ export function routeUrl(
 	if (!route.methods.includes("GET") || route.path.includes(":")) return undefined
 	return `${base.replace(/\/+$/, "")}${route.path}`
 }
+
+/** A long text cut in the middle, so its start and its end both show:
+ * `src/handlers/…/users.v`. Short texts come back as they are. */
+export function middleEllipsis(text: string, max = 40): string {
+	if (text.length <= max) return text
+	const keep = max - 1
+	const head = Math.ceil(keep / 2)
+	return `${text.slice(0, head)}…${text.slice(text.length - (keep - head))}`
+}

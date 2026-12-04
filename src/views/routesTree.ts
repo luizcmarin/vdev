@@ -4,6 +4,7 @@ import * as vscode from "vscode"
 import {
 	controllerPrefixes,
 	findRoutes,
+	middleEllipsis,
 	routeUrl,
 	serverPort,
 	usesVeb,
@@ -107,12 +108,13 @@ export class RoutesTree implements vscode.TreeDataProvider<VebRoute>, vscode.Dis
 
 	getTreeItem(route: VebRoute): vscode.TreeItem {
 		const item = new vscode.TreeItem(
-			`${route.methods.join(", ")} ${route.path}`,
+			`${route.methods.join(", ")} ${middleEllipsis(route.path, 48)}`,
 			vscode.TreeItemCollapsibleState.None,
 		)
 		const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(route.file))
 		const where = folder ? path.relative(folder.uri.fsPath, route.file) : route.file
-		item.description = `${route.receiver}.${route.handler}`
+		const destination = `${where.split(path.sep).join("/")}:${route.line + 1}`
+		item.description = `${route.receiver}.${route.handler} → ${middleEllipsis(destination)}`
 		item.tooltip = new vscode.MarkdownString(
 			`**${route.methods.join(", ")}** \`${route.path}\`${route.host ? ` on host \`${route.host}\`` : ""}\n\n` +
 				`Handled by \`${route.receiver}.${route.handler}\` in ${where}:${route.line + 1}`,

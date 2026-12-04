@@ -16,6 +16,12 @@
 			"include": "#attributes"
 		},
 		{
+			"include": "#comptime"
+		},
+		{
+			"include": "#c-namespace"
+		},
+		{
 			"include": "#assignment"
 		},
 		{
@@ -120,22 +126,44 @@
 			}
 		},
 		"attributes": {
-			"name": "meta.definition.attribute.v",
-			"match": "^\\s*((\\[)(deprecated|unsafe|console|heap|manualfree|typedef|live|inline|flag|ref_only|direct_array_access|callconv)(\\]))",
-			"captures": {
-				"1": {
-					"name": "meta.function.attribute.v"
+			"patterns": [
+				{
+					"name": "meta.definition.attribute.v",
+					"match": "^\\s*((@\\[)([^\\]]*)(\\]))",
+					"captures": {
+						"1": {
+							"name": "meta.function.attribute.v"
+						},
+						"2": {
+							"name": "punctuation.definition.begin.bracket.square.v"
+						},
+						"3": {
+							"name": "storage.modifier.attribute.v"
+						},
+						"4": {
+							"name": "punctuation.definition.end.bracket.square.v"
+						}
+					}
 				},
-				"2": {
-					"name": "punctuation.definition.begin.bracket.square.v"
-				},
-				"3": {
-					"name": "storage.modifier.attribute.v"
-				},
-				"4": {
-					"name": "punctuation.definition.end.bracket.square.v"
+				{
+					"name": "meta.definition.attribute.v",
+					"match": "^\\s*((\\[)(deprecated|unsafe|console|heap|manualfree|typedef|live|inline|flag|ref_only|direct_array_access|callconv)(\\]))",
+					"captures": {
+						"1": {
+							"name": "meta.function.attribute.v"
+						},
+						"2": {
+							"name": "punctuation.definition.begin.bracket.square.v"
+						},
+						"3": {
+							"name": "storage.modifier.attribute.v"
+						},
+						"4": {
+							"name": "punctuation.definition.end.bracket.square.v"
+						}
+					}
 				}
-			}
+			]
 		},
 		"variable-assign": {
 			"match": "[a-zA-Z_]\\w*(?:,\\s*[a-zA-Z_]\\w*)*(?=\\s*(?:=|:=))",
@@ -184,9 +212,23 @@
 			}
 		},
 		"hash-decl": {
-			"name": "markup.bold.v",
-			"begin": "^\\s*(#)",
-			"end": "$"
+			"name": "meta.preprocessor.v",
+			"begin": "^\\s*(#)(\\w+)",
+			"beginCaptures": {
+				"1": {
+					"name": "punctuation.definition.directive.v"
+				},
+				"2": {
+					"name": "keyword.control.directive.v"
+				}
+			},
+			"end": "$",
+			"patterns": [
+				{
+					"name": "string.quoted.other.include.v",
+					"match": "<[^>]*>|\"[^\"]*\""
+				}
+			]
 		},
 		"brackets": {
 			"patterns": [
@@ -266,7 +308,7 @@
 				{
 					"patterns": [
 						{
-							"name": "keyword.control.v",
+							"name": "keyword.control.comptime.v",
 							"match": "(\\$if|\\$else)(?=\\s*\\()"
 						},
 						{
@@ -757,7 +799,7 @@
 		"keywords": {
 			"patterns": [
 				{
-					"name": "keyword.control.v",
+					"name": "keyword.control.comptime.v",
 					"match": "(\\$if|\\$else)"
 				},
 				{
@@ -1005,6 +1047,29 @@
 		"illegal-name": {
 			"match": "\\d\\w+",
 			"name": "invalid.illegal.v"
+		},
+		"comptime": {
+			"patterns": [
+				{
+					"name": "keyword.control.comptime.v",
+					"match": "\\$(?:if|else|for|match|embed_file|tmpl|compile_error|compile_warn|env|d|res|pkgconfig|zip)\\b"
+				},
+				{
+					"name": "variable.language.comptime.v",
+					"match": "@(?:FN|METHOD|MOD|STRUCT|FILE|FILE_LINE|LINE|COLUMN|LOCATION|DIR|VEXE|VEXEROOT|VHASH|VCURRENTHASH|VMOD_FILE|VMODROOT|VMODHASH|BUILD_DATE|BUILD_TIME|BUILD_TIMESTAMP|OS|CCOMPILER|BACKEND|PLATFORM)\\b"
+				}
+			]
+		},
+		"c-namespace": {
+			"match": "\\b(C|JS)(\\.)(?=[A-Za-z_])",
+			"captures": {
+				"1": {
+					"name": "entity.name.namespace.c.v"
+				},
+				"2": {
+					"name": "punctuation.accessor.v"
+				}
+			}
 		}
 	}
 }

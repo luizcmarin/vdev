@@ -1,5 +1,94 @@
 # Changelog
 
+## 0.0.11
+
+- About VDev: Veasel, the V mascot, runs along a track, stops to sniff,
+  sometimes dozes, and hops with a line of its own when clicked. It stands
+  still when the system asks for reduced motion.
+- VDev Light is softer: blue-grey backgrounds instead of white, and firmer
+  borders.
+
+## 0.0.10
+
+- **About VDev** (the `i` above the panel): the versions of VDev, V and VS
+  Code, what VDev covers, and links to the help, the changelog and the
+  source. The panel's title shows the VDev version.
+- A **Dark** / **Light** button in the status bar switches between VDev Dark
+  and VDev Light.
+- New colors for both themes, after V's documentation: navy and steel blue
+  with a peach accent; orange keywords, gold functions, green strings.
+- Duplicates: the links of the report open the file at the line (the
+  Markdown preview opens no `file:` links).
+- Modules: the list is titled "Installed with VPM", shows each module's
+  description, and **Why** is now **Used by**.
+- The help was revised, with a section on the official V extension.
+
+## 0.0.9
+
+- The panel's tabs are now **Actions** (the build profile and every button,
+  the modules included) and **Environment** (the Doctor and the paths and
+  versions). `vdev.actions` and `vdev.hiddenActions` still read the old
+  names `Project` and `Tools`.
+- Duplicates: "Start with these" links each function and its group, and
+  "Files that copy each other" links both files.
+- Routes: each route shows where its handler is, `file:line`, cut in the
+  middle when long; long paths are cut the same way.
+- Project view: the `v.mod` item shows the version as `v0.1.0`, or
+  "no version in v.mod".
+
+## 0.0.8
+
+- **Duplicates** in the Project tab (and **VDev: Find Duplicate Functions**):
+  the functions of the project that look alike, grouped as identical,
+  literal, variant or similar, plus homonyms, in a Markdown report with
+  links to each place, what would move as it is, and the files that copy
+  each other. It only proposes. Decisions live in `.vdev/duplicates.json`.
+- The Project view groups the modules by folder from the project root, so
+  many `main` programs read by where they are.
+- Every panel button has an icon (Tabler Icons, filled).
+- Faster sanitizing of V source (about four times), which every language
+  feature uses.
+
+## 0.0.7
+
+Phase 6: the extras, each off until its setting is on, and the themes.
+
+- `vdev.markdown.check`: Markdown checked as you type, the way `v check-md`
+  checks vlang/v: line length in bytes (100 for prose, 120 in code, 160 in
+  tables, 250 for links), `[text](#anchor)` links with no target or two, the
+  words after ` ```v `, and ` ```v ` examples that `v fmt` would change
+  (on open and save), with a quick fix and a command that formats them all.
+  `.vcheckignore` is respected. Compared with `v check-md` on real files of
+  vlang/v: the same problems, line for line.
+- `vdev.vectorize.enabled`: **Image to SVG**, in the Tools tab, the Command
+  Palette and the Explorer: traces a PNG, JPEG, WebP or GIF into an SVG with
+  a transparent background, one silhouette or one layer per color, with live
+  controls. Ported from Kobi Dev; the same SVG, byte for byte.
+- **VDev Dark** and **VDev Light** themes, with colors for V's compile-time
+  code, attributes, C interop, module names and `?`/`!`.
+- The grammar scopes `$if`, `$for`, `$embed_file`, `@FN`... as
+  `keyword.control.comptime.v` and `variable.language.comptime.v`; today's
+  `@[attribute]` syntax; `C.` and `JS.` as `entity.name.namespace.c.v`; and
+  `#flag`/`#include` as `meta.preprocessor.v` (they were `markup.bold.v`).
+
+## 0.0.6
+
+Phase 5: the V Repo tab, inside a checkout of `vlang/v` or a fork.
+
+- Everything runs with the checkout's own compiler, each in its own terminal:
+  Rebuild (`v self`), Test Compiler (`v test-self`), Full Suite
+  (`v test-all`), Build Tools, Build Examples, Clean Code
+  (`v test-cleancode`), Format Check (`v test-fmt`), Markdown Check
+  (`v check-md`), Vet vlib and Missing Docs (`v missdoc`).
+- New problem matchers put `check-md`, `v vet` and `v missdoc` findings in
+  Problems: `$vdev-md`, `$vdev-vet`, `$vdev-vet-notice`, `$vdev-missdoc`.
+- Fetch Upstream (`git fetch` from vlang/v, never a push) and how far the
+  checkout is behind and ahead of `upstream/master`.
+- Fmt Hook: install, update or remove `v git-fmt-hook`, with its state.
+- **Bisect**: finds the commit that broke a check. `oldv` builds the V of
+  each commit in its own folder, so the checkout is never touched; both ends
+  are checked first, and commits that cannot be built are stepped around.
+
 ## 0.0.5
 
 Phase 4: the Tools tab and the Routes view.

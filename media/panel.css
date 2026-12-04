@@ -84,6 +84,27 @@ body {
 	gap: 6px;
 }
 
+.action {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+	text-align: left;
+}
+
+.action span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Tabler Icons (filled), inline; they take the button's text color. */
+.action .icon {
+	flex: none;
+	width: 14px;
+	height: 14px;
+}
+
 .profile-button:hover,
 .action:hover {
 	background: var(--vscode-button-secondaryHoverBackground);
@@ -126,7 +147,7 @@ section > h3:first-child {
 	font-weight: normal;
 }
 
-/* Small text buttons: Refresh, Copy, Update, Why, Remove. */
+/* Small text buttons: Refresh, Copy, Update, Used by, Remove. */
 .link {
 	padding: 0;
 	border: none;
@@ -200,16 +221,7 @@ section > h3:first-child {
 	color: var(--vscode-foreground);
 }
 
-.facts {
-	margin-top: 6px;
-}
-
-.facts summary {
-	color: var(--vscode-descriptionForeground);
-	cursor: pointer;
-}
-
-.facts dl {
+dl.facts {
 	display: grid;
 	grid-template-columns: max-content 1fr;
 	gap: 2px 8px;
@@ -229,11 +241,26 @@ section > h3:first-child {
 	margin-top: 8px;
 }
 
+.subheading {
+	margin: 12px 0 0;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--vscode-foreground);
+}
+
 .modules li {
+	padding: 3px 0;
+}
+
+.module-head {
 	display: flex;
 	align-items: baseline;
 	gap: 6px;
-	padding: 2px 0;
+}
+
+.module-about {
+	color: var(--vscode-descriptionForeground);
+	font-size: 11px;
 }
 
 .modules .version {
@@ -246,4 +273,19 @@ section > h3:first-child {
 	color: var(--vscode-descriptionForeground);
 	font-size: 11px;
 	word-break: break-all;
+}
+
+.repo-status {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.repo-status li {
+	padding: 2px 0;
+}
+
+.repo-status .caption {
+	display: inline-block;
+	min-width: 64px;
 }

@@ -1,6 +1,9 @@
 import * as assert from "node:assert/strict"
+import * as fs from "node:fs"
+import * as path from "node:path"
 import { describe, it } from "node:test"
 import {
+	actionIcon,
 	actionKey,
 	builtinActions,
 	initialTab,
@@ -12,17 +15,17 @@ import {
 } from "./tabs"
 
 describe("panelTabs", () => {
-	it("shows Project and Tools in any V project", () => {
+	it("shows Actions and Environment in any V project", () => {
 		assert.deepEqual(
 			panelTabs({ vRepository: false }).map((tab) => tab.id),
-			["project", "tools"],
+			["actions", "environment"],
 		)
 	})
 
 	it("adds V Repo inside a checkout of the compiler", () => {
 		assert.deepEqual(
 			panelTabs({ vRepository: true }).map((tab) => tab.id),
-			["project", "tools", "vrepo"],
+			["actions", "environment", "vrepo"],
 		)
 	})
 })
@@ -31,12 +34,13 @@ describe("initialTab", () => {
 	const tabs = panelTabs({ vRepository: false })
 
 	it("reopens the remembered tab", () => {
-		assert.equal(initialTab(tabs, "tools"), "tools")
+		assert.equal(initialTab(tabs, "environment"), "environment")
 	})
 
 	it("falls back to the first tab when the remembered one is gone", () => {
-		assert.equal(initialTab(tabs, "vrepo"), "project")
-		assert.equal(initialTab(tabs, undefined), "project")
+		assert.equal(initialTab(tabs, "vrepo"), "actions")
+		assert.equal(initialTab(tabs, "tools"), "actions")
+		assert.equal(initialTab(tabs, undefined), "actions")
 	})
 })
 
@@ -47,11 +51,29 @@ describe("builtinActions", () => {
 		assert.ok(builtinActions.every((action) => action.command?.startsWith("vdev.")))
 	})
 
-	it("keeps the Project buttons in their order", () => {
+	it("puts every button but V Repo's in Actions, Run first", () => {
 		assert.deepEqual(
-			projectActions.map((action) => action.label),
-			["Run", "Debug", "Build", "Test", "Watch", "Check", "Vet", "Format"],
+			projectActions.slice(0, 9).map((action) => action.label),
+			["Run", "Debug", "Build", "Test", "Watch", "Check", "Vet", "Format", "Duplicates"],
 		)
+		assert.ok(projectActions.some((action) => action.id === "rebuildV"))
+		assert.ok(builtinActions.every((action) => action.tab !== "environment"))
+	})
+
+	it("gives every button an icon that ships in media/icons", () => {
+		const user = userActions([
+			{ label: "Serve", run: "v run ." },
+			{ label: "Site", open: "https://vlang.io" },
+			{ label: "Notes", file: "NOTES.md" },
+		]).actions
+		const icons = [...builtinActions, ...user].map(actionIcon)
+		assert.deepEqual(icons.slice(-3), ["bolt", "external-link", "file"])
+		for (const icon of icons) {
+			const file = path.resolve("media", "icons", `${icon}.svg`)
+			assert.ok(fs.existsSync(file), `media/icons/${icon}.svg`)
+		}
+		const own = builtinActions.map(actionIcon)
+		assert.ok(!own.includes("file"), "a built-in button without its own icon")
 	})
 
 	it("marks only an action that still exists", () => {
@@ -61,7 +83,7 @@ describe("builtinActions", () => {
 })
 
 describe("userActions", () => {
-	it("reads run, open and file buttons, Project by default", () => {
+	it("reads run, open and file buttons, Actions by default", () => {
 		const { actions, problems } = userActions([
 			{ label: "Serve", run: "v run . --port 8080" },
 			{ tab: "Tools", label: "Docs", open: "https://docs.vlang.io" },
@@ -71,9 +93,9 @@ describe("userActions", () => {
 		assert.deepEqual(
 			actions.map((action) => [action.id, action.tab, action.section, action.label]),
 			[
-				["user:0", "project", "Yours", "Serve"],
-				["user:1", "tools", "Yours", "Docs"],
-				["user:2", "tools", "Yours", "Notes"],
+				["user:0", "actions", "Yours", "Serve"],
+				["user:1", "actions", "Yours", "Docs"],
+				["user:2", "actions", "Yours", "Notes"],
 			],
 		)
 		assert.equal(actions[0]?.run, "v run . --port 8080")
@@ -110,10 +132,11 @@ describe("visibleActions", () => {
 		assert.equal(ids(visible).at(-1), "user:0")
 	})
 
-	it("hides by Tab: Label, in any case", () => {
-		const visible = visibleActions([], ["Project: Watch", "tools: v doctor"])
+	it("hides by Tab: Label, in any case, old tab names too", () => {
+		const visible = visibleActions([], ["Project: Watch", "tools: v doctor", "Actions: Vet"])
 		assert.ok(!ids(visible).includes("watch"))
 		assert.ok(!ids(visible).includes("doctorReport"))
+		assert.ok(!ids(visible).includes("vet"))
 		assert.ok(ids(visible).includes("run"))
 	})
 
@@ -124,6 +147,6 @@ describe("visibleActions", () => {
 	})
 
 	it("names buttons by tab and label", () => {
-		assert.equal(actionKey({ tab: "tools", label: "Rebuild V" }), "Tools: Rebuild V")
+		assert.equal(actionKey({ tab: "actions", label: "Rebuild V" }), "Actions: Rebuild V")
 	})
 })

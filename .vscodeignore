@@ -1,6 +1,8 @@
 # Only the bundle, the language files, the media, the help and the metadata go into the VSIX.
 **
-!out/extension.js
+!dist/extension.js
+!dist/vectorizer.js
+!themes/*.json
 !syntaxes/*.json
 !snippets/*.json
 !language-configuration.json

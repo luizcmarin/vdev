@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in VDev does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing VDev. Please check the open issues first.
+        **VDev: Doctor** (in the Environment tab) has a button that copies your setup as Markdown: paste it below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest V project or file that shows it helps a lot.
+      placeholder: |
+        1. Open a folder with ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Doctor output
+      description: VDev, V, VS Code and OS versions, from the Doctor's copy button.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Anything from the VDev output channel or the Developer Tools console.
+      render: text

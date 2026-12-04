@@ -2,7 +2,7 @@
 	"name": "v-dev",
 	"displayName": "VDev",
 	"description": "A complete V development environment for VS Code, driven by the V compiler itself.",
-	"version": "0.0.5",
+	"version": "0.0.11",
 	"publisher": "luizcmarin",
 	"license": "GPL-3.0-only",
 	"icon": "media/icon.png",
@@ -16,6 +16,7 @@
 	},
 	"categories": [
 		"Programming Languages",
+		"Themes",
 		"Debuggers",
 		"Testing",
 		"Other"
@@ -25,7 +26,7 @@
 		"vlang",
 		"v language"
 	],
-	"main": "./out/extension.js",
+	"main": "./dist/extension.js",
 	"activationEvents": [
 		"workspaceContains:**/*.v",
 		"workspaceContains:**/v.mod",
@@ -69,6 +70,18 @@
 			]
 		},
 		"commands": [
+			{
+				"command": "vdev.toggleTheme",
+				"title": "Switch Between VDev Dark and Light",
+				"category": "VDev",
+				"icon": "$(color-mode)"
+			},
+			{
+				"command": "vdev.about",
+				"title": "About VDev",
+				"category": "VDev",
+				"icon": "$(info)"
+			},
 			{
 				"command": "vdev.help",
 				"title": "Help",
@@ -192,7 +205,7 @@
 			},
 			{
 				"command": "vdev.modules.why",
-				"title": "Why Is This Module Here?",
+				"title": "Used By (v why)",
 				"category": "VDev"
 			},
 			{
@@ -269,6 +282,11 @@
 				"category": "VDev"
 			},
 			{
+				"command": "vdev.duplicates",
+				"title": "Find Duplicate Functions",
+				"category": "VDev"
+			},
+			{
 				"command": "vdev.reduce",
 				"title": "Reduce Compiler Error (v reduce)...",
 				"category": "VDev"
@@ -314,14 +332,106 @@
 				"title": "Open in Simple Browser",
 				"category": "VDev",
 				"icon": "$(globe)"
+			},
+			{
+				"command": "vdev.vrepo.self",
+				"title": "Rebuild the Checkout's Compiler",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.testSelf",
+				"title": "Test the Compiler (test-self)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.testAll",
+				"title": "Run the Full Suite (test-all)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.cleanCode",
+				"title": "Clean Code Checks (test-cleancode)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.testFmt",
+				"title": "Format Check (test-fmt)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.checkMd",
+				"title": "Markdown Check (check-md)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.vetVlib",
+				"title": "Vet vlib",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.missingDocs",
+				"title": "Missing Docs (missdoc)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.buildTools",
+				"title": "Build Tools",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.buildExamples",
+				"title": "Build Examples",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.fetchUpstream",
+				"title": "Fetch Upstream (vlang/v)",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.fmtHook",
+				"title": "Fmt Pre-commit Hook...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.bisect",
+				"title": "Bisect a Regression...",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.bisectStop",
+				"title": "Stop Bisecting",
+				"category": "VDev"
+			},
+			{
+				"command": "vdev.vrepo.refresh",
+				"title": "Refresh V Repo Status",
+				"category": "VDev",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "vdev.vectorize",
+				"title": "Image to SVG...",
+				"category": "VDev",
+				"icon": "$(file-media)"
+			},
+			{
+				"command": "vdev.markdown.formatExamples",
+				"title": "Format the V Examples of This Markdown File",
+				"category": "VDev"
 			}
 		],
 		"menus": {
 			"view/title": [
 				{
+					"command": "vdev.about",
+					"when": "view == vdev.panel",
+					"group": "navigation@1"
+				},
+				{
 					"command": "vdev.help",
 					"when": "view == vdev.panel",
-					"group": "navigation"
+					"group": "navigation@2"
 				},
 				{
 					"command": "vdev.modules.install",
@@ -388,6 +498,14 @@
 				},
 				{
 					"command": "vdev.refreshToolchain",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.about",
+					"when": "vdev.vProject"
+				},
+				{
+					"command": "vdev.toggleTheme",
 					"when": "vdev.vProject"
 				},
 				{
@@ -499,6 +617,10 @@
 					"when": "vdev.vProject"
 				},
 				{
+					"command": "vdev.duplicates",
+					"when": "vdev.vProject"
+				},
+				{
 					"command": "vdev.reduce",
 					"when": "editorLangId == v"
 				},
@@ -533,6 +655,74 @@
 				{
 					"command": "vdev.routes.open",
 					"when": "vdev.vebProject"
+				},
+				{
+					"command": "vdev.vrepo.self",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.testSelf",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.testAll",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.cleanCode",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.testFmt",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.checkMd",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.vetVlib",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.missingDocs",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.buildTools",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.buildExamples",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.fetchUpstream",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.fmtHook",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.bisect",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vrepo.bisectStop",
+					"when": "vdev.vRepository && vdev.bisecting"
+				},
+				{
+					"command": "vdev.vrepo.refresh",
+					"when": "vdev.vRepository"
+				},
+				{
+					"command": "vdev.vectorize",
+					"when": "vdev.vProject && config.vdev.vectorize.enabled"
+				},
+				{
+					"command": "vdev.markdown.formatExamples",
+					"when": "editorLangId == markdown && config.vdev.markdown.check"
 				}
 			],
 			"view/item/context": [
@@ -580,6 +770,11 @@
 					"command": "vdev.translateC",
 					"when": "vdev.vProject && resourceExtname == .c",
 					"group": "vdev@1"
+				},
+				{
+					"command": "vdev.vectorize",
+					"when": "vdev.vProject && config.vdev.vectorize.enabled && resourceExtname =~ /\\.(png|jpe?g|webp|gif|bmp|avif)$/i",
+					"group": "vdev@2"
 				}
 			]
 		},
@@ -736,7 +931,7 @@
 				"vdev.actions": {
 					"type": "array",
 					"default": [],
-					"markdownDescription": "Your own buttons, added to the side panel's built-in ones (they never replace them). Each runs a shell command in a terminal of its own (`run`), opens a URL (`open`) or opens a file of the project (`file`). Example: `{ \"tab\": \"Project\", \"label\": \"Serve\", \"run\": \"v run . --port 8080\" }`. To hide a built-in button, see `#vdev.hiddenActions#`.",
+					"markdownDescription": "Your own buttons, added to the side panel's built-in ones (they never replace them). Each runs a shell command in a terminal of its own (`run`), opens a URL (`open`) or opens a file of the project (`file`). Example: `{ \"label\": \"Serve\", \"run\": \"v run . --port 8080\" }`. To hide a built-in button, see `#vdev.hiddenActions#`.",
 					"items": {
 						"type": "object",
 						"required": [
@@ -747,11 +942,11 @@
 							"tab": {
 								"type": "string",
 								"enum": [
-									"Project",
-									"Tools"
+									"Actions",
+									"V Repo"
 								],
-								"default": "Project",
-								"description": "The panel tab the button goes in."
+								"default": "Actions",
+								"description": "The panel tab the button goes in (V Repo shows only in a checkout of vlang/v)."
 							},
 							"label": {
 								"type": "string",
@@ -782,12 +977,12 @@
 						"type": "string"
 					},
 					"default": [],
-					"markdownDescription": "Buttons of the side panel to hide, as `Tab: Label`, e.g. `\"Project: Watch\"` or `\"Tools: V Doctor\"`."
+					"markdownDescription": "Buttons of the side panel to hide, as `Tab: Label`, e.g. `\"Actions: Watch\"` or `\"Actions: V Doctor\"`."
 				},
 				"vdev.tools.allowVUp": {
 					"type": "boolean",
 					"default": false,
-					"markdownDescription": "Show **Update V** (`v up`) in the Tools tab. Off by default: `v up` pulls the latest vlang/v into your V folder and rebuilds it. **Rebuild V** (`v self`) rebuilds the checkout you already have, such as your own fork."
+					"markdownDescription": "Show **Update V** (`v up`) in the Actions tab. Off by default: `v up` pulls the latest vlang/v into your V folder and rebuilds it. **Rebuild V** (`v self`) rebuilds the checkout you already have, such as your own fork."
 				},
 				"vdev.todos.markers": {
 					"type": "array",
@@ -827,6 +1022,43 @@
 					"type": "boolean",
 					"default": false,
 					"markdownDescription": "Start `v mcp serve` with `--read-only`: no tool of the server can change a file."
+				},
+				"vdev.markdown.check": {
+					"type": "boolean",
+					"default": false,
+					"markdownDescription": "Check Markdown files as you type, the way `v check-md` does in vlang/v's CI: line length (100 bytes for prose; 120 in code, 160 in tables, 250 for links), `[text](#anchor)` links without a heading, the words after ` ```v ` (`oksyntax`, `ignore`...), and ` ```v ` examples that `v fmt` would change (checked on open and save, with a quick fix). Files skipped by `.vcheckignore` are left alone. Compiling the examples stays with `v check-md` (V Repo tab, Markdown Check)."
+				},
+				"vdev.vectorize.enabled": {
+					"type": "boolean",
+					"default": false,
+					"markdownDescription": "Show **Image to SVG**: trace a PNG, JPEG, WebP or GIF (icons and sprites for `gg` and `ui`) into an SVG with a transparent background, in the Actions tab, the command palette and the explorer's context menu."
+				},
+				"vdev.vectorize.colors": {
+					"type": "integer",
+					"default": 1,
+					"minimum": 1,
+					"maximum": 32,
+					"markdownDescription": "How many colors Image to SVG starts with. `1` traces one flat silhouette, right for line art; more gives one layer per palette color."
+				},
+				"vdev.vectorize.threshold": {
+					"type": "number",
+					"default": 0.28,
+					"minimum": 0.005,
+					"maximum": 0.9,
+					"markdownDescription": "Least distance to the background color, 0 to 1, for a pixel to count as art. High-contrast art wants high values; light art on a light background, low ones (around `0.03`)."
+				},
+				"vdev.vectorize.detail": {
+					"type": "number",
+					"default": 0.5,
+					"minimum": 0,
+					"maximum": 3,
+					"markdownDescription": "Largest error, in pixels, between the outline and the simplified curve. Lower is more faithful and a larger file; `0` turns simplification off."
+				},
+				"vdev.vectorize.minArea": {
+					"type": "number",
+					"default": 12,
+					"minimum": 0,
+					"markdownDescription": "Blobs smaller than this, in px², do not become shapes. Raise it to clean the noise of a compressed image."
 				}
 			}
 		},
@@ -927,6 +1159,77 @@
 					"line": 2,
 					"column": 3,
 					"message": 4
+				}
+			},
+			{
+				"name": "vdev-md",
+				"label": "V check-md errors and warnings in Markdown",
+				"owner": "vdev-md",
+				"source": "check-md",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.+?\\.md):(\\d+):(\\d+): (error|warning): (.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			{
+				"name": "vdev-vet",
+				"label": "V vet errors and warnings",
+				"owner": "vdev-vet",
+				"source": "vet",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.+?\\.(?:v|vv|vsh)):(\\d+)(?::(\\d+))?: (error|warning): (.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			{
+				"name": "vdev-vet-notice",
+				"label": "V vet notices",
+				"owner": "vdev-vet",
+				"source": "vet",
+				"severity": "info",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.+?\\.(?:v|vv|vsh)):(\\d+)(?::(\\d+))?: notice: (.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"message": 4
+				}
+			},
+			{
+				"name": "vdev-missdoc",
+				"label": "V functions without a doc comment (missdoc)",
+				"owner": "vdev-missdoc",
+				"source": "missdoc",
+				"severity": "info",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.+?\\.(?:v|vv|vsh)):(\\d+):\\d+:((?:pub )?fn .*?)\\s*$",
+					"file": 1,
+					"line": 2,
+					"message": 3
 				}
 			}
 		],
@@ -1092,23 +1395,36 @@
 				"id": "vdev.mcp",
 				"label": "V compiler (VDev)"
 			}
+		],
+		"themes": [
+			{
+				"label": "VDev Dark",
+				"uiTheme": "vs-dark",
+				"path": "./themes/vdev-dark.json"
+			},
+			{
+				"label": "VDev Light",
+				"uiTheme": "vs",
+				"path": "./themes/vdev-light.json"
+			}
 		]
 	},
 	"scripts": {
 		"build": "node scripts/build.mjs",
 		"build:prod": "node scripts/build.mjs --prod",
 		"watch": "node scripts/build.mjs --watch",
-		"typecheck": "tsc --noEmit",
-		"lint": "eslint src",
+		"typecheck": "tsc --noEmit && tsc --noEmit -p webview",
+		"lint": "eslint src webview",
 		"fmt": "prettier -w .",
 		"fmt:check": "prettier --check .",
-		"test:unit": "node scripts/build.mjs --tests && node --test out/test/",
+		"test:unit": "node scripts/build.mjs --tests && node --test dist/test/",
 		"test": "npm run typecheck && npm run lint && npm run fmt:check && npm run test:unit",
 		"test:vscode": "node scripts/build.mjs && node scripts/build.mjs --integration && node scripts/test-vscode.cjs",
 		"vscode:prepublish": "npm run build:prod",
-		"package": "vsce package --no-dependencies",
+		"package": "vsce package --no-dependencies -o dist/",
 		"test:engine": "node scripts/build.mjs && node scripts/build.mjs --integration && node scripts/test-engine.cjs",
-		"test:run": "node scripts/build.mjs && node scripts/build.mjs --integration && node scripts/test-run.cjs"
+		"test:run": "node scripts/build.mjs && node scripts/build.mjs --integration && node scripts/test-run.cjs",
+		"test:vrepo": "node scripts/build.mjs && node scripts/build.mjs --integration && node scripts/test-vrepo.cjs"
 	},
 	"devDependencies": {
 		"@types/node": "26",

@@ -1,6 +1,7 @@
 import * as assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import {
+	middleEllipsis,
 	controllerPrefixes,
 	findRoutes,
 	routeFromAttributes,
@@ -130,5 +131,19 @@ describe("routes", () => {
 			routeUrl("http://localhost:8081", { path: "/x", methods: ["POST"] }),
 			undefined,
 		)
+	})
+})
+
+describe("middleEllipsis", () => {
+	it("keeps a short text", () => {
+		assert.equal(middleEllipsis("src/main.v:12", 40), "src/main.v:12")
+	})
+
+	it("cuts the middle of a long one, keeping both ends", () => {
+		const cut = middleEllipsis("src/controllers/admin/settings/users_controller.v:120", 30)
+		assert.equal(cut.length, 30)
+		assert.ok(cut.startsWith("src/controllers"))
+		assert.ok(cut.endsWith("ller.v:120"))
+		assert.ok(cut.includes("…"))
 	})
 })

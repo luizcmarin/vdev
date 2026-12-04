@@ -104,7 +104,8 @@ async function main() {
 		await runTests({
 			vscodeExecutablePath: process.env.CODE_EXECUTABLE || undefined,
 			extensionDevelopmentPath: root,
-			extensionTestsPath: path.join(root, "out", "test", "run.integration.js"),
+			cachePath: path.join(root, "dist", ".vscode-test"),
+			extensionTestsPath: path.join(root, "dist", "test", "run.integration.js"),
 			extensionTestsEnv: {
 				TEST_WORKSPACE: workspace,
 				TEST_EXTERNAL: external ? "1" : "",
