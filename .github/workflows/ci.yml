@@ -20,9 +20,9 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: lts/*
           cache: npm
@@ -47,7 +47,7 @@ jobs:
         shell: cmd
         run: |
           git clone --depth 1 https://github.com/vlang/v "%RUNNER_TEMP%\v"
-          cd /d "%RUNNER_TEMP%\v" && make.bat
+          cd /d "%RUNNER_TEMP%\v" && makev.bat
           echo %RUNNER_TEMP%\v>> "%GITHUB_PATH%"
 
       - name: V version

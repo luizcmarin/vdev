@@ -85,9 +85,9 @@ describe("debugOutputPath", () => {
 		const first = debugOutputPath("C:\\p\\main.v", "win32", "C:\\tmp")
 		const second = debugOutputPath("C:\\p\\main.v", "win32", "C:\\tmp")
 		assert.notEqual(first, second)
-		assert.match(path.basename(first), /^main-\d+-\d+\.exe$/)
+		assert.match(path.win32.basename(first), /^main-\d+-\d+\.exe$/)
 		assert.match(
-			path.basename(debugOutputPath("/p/my tool.vsh", "linux", "/tmp")),
+			path.posix.basename(debugOutputPath("/p/my tool.vsh", "linux", "/tmp")),
 			/^my_tool-\d+-\d+$/,
 		)
 	})
