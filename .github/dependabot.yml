@@ -10,6 +10,9 @@ updates:
     ignore:
       # The VS Code API types follow engines.vscode in package.json, by hand.
       - dependency-name: "@types/vscode"
+      # typescript-eslint accepts TypeScript up to 6.0; a major waits for it.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
