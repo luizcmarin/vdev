@@ -36,12 +36,29 @@ export function launchCommand(
 		// A quote inside is `""`, which keeps the quotes paired when the wrapper
 		// reads `%*` again; the program's parser takes `\"` as an escaped quote,
 		// so the backslashes before a quote, or before the closing one, double.
-		const quote = (value: string) =>
-			`"${value.replace(/(\\*)"/g, '$1$1""').replace(/(\\*)$/, "$1$1")}"`
+		const quote = (value: string) => `"${quoteInside(value)}"`
 		const line = [caret(executable), ...args.map((arg) => caret(quote(arg)))].join(" ")
 		return { command: "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], verbatim: true }
 	}
 	return { command: executable, args: [...args], verbatim: false }
+}
+
+/** The inside of a quoted `cmd.exe` argument: a quote becomes `""` and the
+ * backslashes before it, or at the end, double. One pass, so a long run of
+ * backslashes costs no more than its length. */
+function quoteInside(value: string): string {
+	let out = ""
+	let slashes = 0
+	for (const ch of value) {
+		if (ch === "\\") {
+			slashes += 1
+			continue
+		}
+		const quote = ch === '"'
+		out += "\\".repeat(quote ? slashes * 2 : slashes) + (quote ? '""' : ch)
+		slashes = 0
+	}
+	return out + "\\".repeat(slashes * 2)
 }
 
 export class CompilerRunner {
