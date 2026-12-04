@@ -47,7 +47,7 @@ jobs:
         shell: cmd
         run: |
           git clone --depth 1 https://github.com/vlang/v "%RUNNER_TEMP%\v"
-          cd /d "%RUNNER_TEMP%\v" && makev.bat
+          cd /d "%RUNNER_TEMP%\v" && call makev.bat
           echo %RUNNER_TEMP%\v>> "%GITHUB_PATH%"
 
       - name: V version
