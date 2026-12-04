@@ -2,11 +2,10 @@
 	"name": "v-dev",
 	"displayName": "VDev",
 	"description": "A complete V development environment for VS Code, driven by the V compiler itself.",
-	"version": "0.0.12",
+	"version": "1.0.0",
 	"publisher": "luizcmarin",
 	"license": "GPL-3.0-only",
 	"icon": "media/icon.png",
-	"preview": true,
 	"pricing": "Free",
 	"galleryBanner": {
 		"color": "#5D87BF",

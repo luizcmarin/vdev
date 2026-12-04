@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-VDev is in pre-release. Only the latest version receives fixes.
+Only the latest version receives fixes.
 
 ## Reporting a vulnerability
 
