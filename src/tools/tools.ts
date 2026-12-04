@@ -240,10 +240,20 @@ async function initProject(): Promise<void> {
 		return
 	}
 	const main = path.join(folder.uri.fsPath, "main.v")
-	if (template === "gg" && fs.existsSync(main)) {
-		const text = fs.readFileSync(main, "utf8")
-		if (/println\('Hello World!'\)/.test(text) && text.split("\n").length < 12) {
-			fs.writeFileSync(main, ggMain)
+	if (template === "gg") {
+		// Read and rewrite through one handle: only the file `v init` made.
+		let handle: number | undefined
+		try {
+			handle = fs.openSync(main, "r+")
+			const text = fs.readFileSync(handle, "utf8")
+			if (/println\('Hello World!'\)/.test(text) && text.split("\n").length < 12) {
+				fs.ftruncateSync(handle, 0)
+				fs.writeSync(handle, ggMain, 0)
+			}
+		} catch {
+			// No main.v: nothing to replace.
+		} finally {
+			if (handle !== undefined) fs.closeSync(handle)
 		}
 	}
 	const vmod = path.join(folder.uri.fsPath, "v.mod")
@@ -471,7 +481,12 @@ async function newScratch(context: vscode.ExtensionContext): Promise<void> {
 		if (!chosen) return
 		file = chosen.file
 	}
-	if (!fs.existsSync(file)) fs.writeFileSync(file, scratchTemplate)
+	try {
+		// `wx`: an existing scratch file is opened as it is, never rewritten.
+		fs.writeFileSync(file, scratchTemplate, { flag: "wx" })
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error
+	}
 	await vscode.window.showTextDocument(vscode.Uri.file(file))
 }
 

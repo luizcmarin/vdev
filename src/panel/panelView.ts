@@ -392,13 +392,11 @@ ${pages}
 /** The Doctor's report as Markdown, to paste in an issue. */
 export function reportMarkdown(report: DoctorReport): string {
 	const lines = [`**VDev Doctor:** ${report.verdict}`, "", "| Check | Result |", "| --- | --- |"]
-	for (const check of report.checks) {
-		const cell = (text: string) => text.replace(/\|/g, "\\|")
+	const cell = (text: string) => text.replace(/[\\|]/g, "\\$&")
+	for (const check of report.checks)
 		lines.push(`| ${statusIcon[check.status]} ${cell(check.label)} | ${cell(check.detail)} |`)
-	}
 	lines.push("", "| | |", "| --- | --- |")
-	for (const fact of report.facts)
-		lines.push(`| ${fact.label} | ${fact.value.replace(/\|/g, "\\|")} |`)
+	for (const fact of report.facts) lines.push(`| ${cell(fact.label)} | ${cell(fact.value)} |`)
 	return lines.join("\n")
 }
 

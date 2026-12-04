@@ -130,18 +130,21 @@ export function describeFile(file: string): FileDescription {
 		return { path: file, exists: false }
 	}
 	if (stat.isDirectory()) return { path: file, exists: true, directory: true }
-	const sample = Math.min(stat.size, 64 * 1024)
-	const head = new Uint8Array(sample)
+	let head = new Uint8Array(0)
 	try {
+		// Size and sample come from the one file this handle opened.
 		const handle = fs.openSync(file, "r")
 		try {
-			fs.readSync(handle, head, 0, sample, 0)
+			stat = fs.fstatSync(handle)
+			const buffer = new Uint8Array(Math.min(stat.size, 64 * 1024))
+			head = buffer.subarray(0, fs.readSync(handle, buffer, 0, buffer.length, 0))
 		} finally {
 			fs.closeSync(handle)
 		}
 	} catch {
 		return { path: file, exists: true, size: stat.size }
 	}
+	const sample = head.length
 	const kind = stat.size === 0 ? "empty file" : fileKind(head, file)
 	const description: FileDescription = { path: file, exists: true, size: stat.size, kind }
 	if (kind.startsWith("text") && stat.size === sample) {

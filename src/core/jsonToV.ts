@@ -192,7 +192,9 @@ export function jsonToV(json: string, rootName = "Root"): string {
 		const lines = struct.fields.map((field) => {
 			const type = `${field.optional ? "?" : ""}${field.type}`
 			const attribute =
-				field.json !== field.name ? ` @[json: '${field.json.replace(/'/g, "\\'")}']` : ""
+				field.json !== field.name
+					? ` @[json: '${field.json.replace(/[\\'$]/g, "\\$&")}']`
+					: ""
 			return `\t${field.name.padEnd(width)} ${type}${attribute}`
 		})
 		return `struct ${struct.name} {\n${lines.join("\n")}\n}`

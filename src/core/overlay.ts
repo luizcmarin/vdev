@@ -106,9 +106,7 @@ export class CompilerOverlay {
 	/** What each mirrored file was made from: a buffer's text, or a disk stamp. */
 	private readonly written = new Map<string, string | Held>()
 
-	constructor(
-		readonly base: string = path.join(tempDir(), "vdev-overlay", String(process.pid)),
-	) {}
+	constructor(readonly base: string = sessionBase()) {}
 
 	/** The view for asking about `realDir` while `buffers` differ from disk.
 	 *
@@ -293,10 +291,11 @@ export class CompilerOverlay {
 		for (const entry of entries) {
 			const dir = path.join(parent, entry)
 			try {
-				if (entry === String(process.pid)) continue
-				// A mirror is named after the extension host that made it: once that
-				// process is gone, nothing can still be using it.
-				const owner = Number(entry)
+				// A mirror is named after the extension host that made it
+				// (`<pid>-<random>`): once that process is gone, nothing can still
+				// be using it.
+				const owner = Number(entry.split("-")[0])
+				if (owner === process.pid) continue
 				const orphaned = Number.isInteger(owner) && owner > 0 && !processAlive(owner)
 				if (orphaned || now - fs.lstatSync(dir).mtimeMs > maxAgeMs) {
 					removeTree(dir)
@@ -306,6 +305,15 @@ export class CompilerOverlay {
 			}
 		}
 	}
+}
+
+/** A fresh folder for this session's mirrors, made by `mkdtemp` (private to
+ * this user) so its name cannot be guessed, and taken first, by another user
+ * of a shared `/tmp`. The parent stays shared: every user's sessions use it. */
+function sessionBase(): string {
+	const parent = path.join(tempDir(), "vdev-overlay")
+	fs.mkdirSync(parent, { recursive: true })
+	return fs.mkdtempSync(path.join(parent, `${process.pid}-`))
 }
 
 /** Whether a process exists. `EPERM` means it does, owned by someone else. */

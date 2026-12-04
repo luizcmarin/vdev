@@ -130,9 +130,15 @@ export async function todosInFile(
 	maxBytes = 512 * 1024,
 ): Promise<Todo[]> {
 	try {
-		const stat = await fs.promises.stat(file)
-		if (!stat.isFile() || stat.size > maxBytes) return []
-		return findTodos(await fs.promises.readFile(file, "utf8"), markers)
+		// One handle for the size and the text, so both are of the same file.
+		const handle = await fs.promises.open(file, "r")
+		try {
+			const stat = await handle.stat()
+			if (!stat.isFile() || stat.size > maxBytes) return []
+			return findTodos(await handle.readFile("utf8"), markers)
+		} finally {
+			await handle.close()
+		}
 	} catch {
 		return []
 	}

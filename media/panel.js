@@ -47,6 +47,8 @@ for (const button of document.querySelectorAll("[data-repo]")) {
 }
 
 window.addEventListener("message", (event) => {
+	// Messages come only from the editor that owns this webview.
+	if (event.origin !== window.origin && !event.origin.startsWith("vscode-webview://")) return
 	if (event.data?.type === "last") {
 		for (const button of document.querySelectorAll("[data-action]")) {
 			button.classList.toggle("last", button.dataset.action === event.data.action)

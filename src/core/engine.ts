@@ -710,20 +710,30 @@ export class VEngine {
 
 	/** The declarations of a file on disk, cached by modification time. */
 	private symbolsOnDisk(file: string): VSymbol[] {
-		let mtimeMs: number
+		// One handle for the time and the text, so the cache never pairs the
+		// time of one version with the text of another.
+		let handle: number
 		try {
-			mtimeMs = fs.statSync(file).mtimeMs
+			handle = fs.openSync(file, "r")
 		} catch {
 			return []
 		}
 		const key = keyOf(file)
-		const cached = this.diskSymbols.get(key)
-		if (cached?.mtimeMs === mtimeMs) return cached.symbols
+		let mtimeMs: number
 		let symbols: VSymbol[] = []
 		try {
-			symbols = documentSymbols(fs.readFileSync(file, "utf8"))
+			mtimeMs = fs.fstatSync(handle).mtimeMs
+			const cached = this.diskSymbols.get(key)
+			if (cached?.mtimeMs === mtimeMs) return cached.symbols
+			try {
+				symbols = documentSymbols(fs.readFileSync(handle, "utf8"))
+			} catch {
+				// Unreadable: no declarations.
+			}
 		} catch {
-			// Unreadable: no declarations.
+			return []
+		} finally {
+			fs.closeSync(handle)
 		}
 		this.diskSymbols.set(key, { mtimeMs, symbols })
 		return symbols

@@ -29,8 +29,16 @@ export function launchCommand(
 	platform: NodeJS.Platform = process.platform,
 ): { command: string; args: string[]; verbatim: boolean } {
 	if (platform === "win32" && /\.(?:bat|cmd)$/i.test(executable)) {
-		const quote = (value: string) => `"${value.replace(/"/g, '""')}"`
-		const line = [executable, ...args].map(quote).join(" ")
+		// Every character `cmd.exe` would act on gets a `^`, the quotes too, so
+		// nothing is ever inside a quoted span: there `^` is literal and `%VAR%`
+		// would still expand. The carets are gone by the time the wrapper runs.
+		const caret = (value: string) => value.replace(/([()\][%!^"`<>&|;, *?])/g, "^$1")
+		// A quote inside is `""`, which keeps the quotes paired when the wrapper
+		// reads `%*` again; the program's parser takes `\"` as an escaped quote,
+		// so the backslashes before a quote, or before the closing one, double.
+		const quote = (value: string) =>
+			`"${value.replace(/(\\*)"/g, '$1$1""').replace(/(\\*)$/, "$1$1")}"`
+		const line = [caret(executable), ...args.map((arg) => caret(quote(arg)))].join(" ")
 		return { command: "cmd.exe", args: ["/d", "/s", "/c", `"${line}"`], verbatim: true }
 	}
 	return { command: executable, args: [...args], verbatim: false }

@@ -2,10 +2,21 @@
 	"name": "v-dev",
 	"displayName": "VDev",
 	"description": "A complete V development environment for VS Code, driven by the V compiler itself.",
-	"version": "0.0.11",
+	"version": "0.0.12",
 	"publisher": "luizcmarin",
 	"license": "GPL-3.0-only",
 	"icon": "media/icon.png",
+	"preview": true,
+	"pricing": "Free",
+	"galleryBanner": {
+		"color": "#5D87BF",
+		"theme": "dark"
+	},
+	"homepage": "https://github.com/luizcmarin/vdev#readme",
+	"bugs": {
+		"url": "https://github.com/luizcmarin/vdev/issues"
+	},
+	"qna": "https://github.com/luizcmarin/vdev/discussions",
 	"private": true,
 	"repository": {
 		"type": "git",

@@ -52,6 +52,19 @@ let options: VectorizeOptions = { ...defaultOptions }
 let currentSvg = ""
 let scheduled: number | undefined
 
+/** Messages come only from the editor that owns this webview. */
+function fromEditor(event: MessageEvent): boolean {
+	return event.origin === window.origin || event.origin.startsWith("vscode-webview://")
+}
+
+/** Shows the SVG as an image: an SVG in an `<img>` runs no script. */
+function showSvg(svg: string): void {
+	const image = document.createElement("img")
+	image.alt = "Vectorized image"
+	image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+	vectorTarget.replaceChildren(image)
+}
+
 function say(text: string, error = false): void {
 	status.textContent = text
 	status.classList.toggle("error", error)
@@ -123,7 +136,7 @@ function run(): void {
 					options,
 				)
 				currentSvg = result.svg
-				vectorTarget.innerHTML = result.svg
+				showSvg(result.svg)
 				summary.textContent =
 					`${result.layers} layer(s) · ${result.shapes} shape(s) · ` +
 					bytes(new TextEncoder().encode(result.svg).length)
@@ -175,6 +188,7 @@ copy.addEventListener("click", () => {
 })
 
 window.addEventListener("message", (event: MessageEvent<ToPanel>) => {
+	if (!fromEditor(event)) return
 	const message = event.data
 	if (message.type === "saved") {
 		say(`Saved to ${message.path}.`)
@@ -182,6 +196,11 @@ window.addEventListener("message", (event: MessageEvent<ToPanel>) => {
 	}
 	if (message.type === "error") {
 		say(message.message, true)
+		return
+	}
+	// The image arrives inline, as the extension read it from disk.
+	if (!/^data:image\/[\w.+-]+;base64,[A-Za-z0-9+/=]*$/.test(message.data)) {
+		say(`Could not open ${message.name} as an image.`, true)
 		return
 	}
 	options = { ...defaultOptions, ...message.options }

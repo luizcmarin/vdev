@@ -152,6 +152,11 @@ describe("jsonToV", () => {
 		)
 	})
 
+	it("escapes the JSON name inside the attribute's string", () => {
+		const v = jsonToV(JSON.stringify({ "it's\\$x": 1 }))
+		assert.ok(v.includes(String.raw`@[json: 'it\'s\\\$x']`), v)
+	})
+
 	it("refuses JSON that has no struct", () => {
 		assert.throws(() => jsonToV("[1, 2]"), /plain values/)
 		assert.throws(() => jsonToV("3"), /single value/)
