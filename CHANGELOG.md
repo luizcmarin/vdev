@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Language features work when Windows gives the temporary folder by its short
+  name (`C:\Users\JOHNSM~1\...`, common with long user names): before,
+  diagnostics, hover and the rest never matched.
+- The Doctor's advice for rebuilding V names `makev.bat` (V renamed
+  `make.bat`).
+
 ## 0.0.11
 
 - About VDev: Veasel, the V mascot, runs along a track, stops to sniff,
