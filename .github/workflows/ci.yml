@@ -72,19 +72,24 @@ jobs:
           path: dist/.vscode-test
           key: vscode-test-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Integration tests (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          xvfb-run -a npm run test:vscode
-          xvfb-run -a npm run test:engine
-          xvfb-run -a npm run test:run
+      # Each suite in its own step, so one failure does not hide the others.
+      - name: test:vscode
+        if: success() || failure()
+        timeout-minutes: 15
+        shell: bash
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:vscode
 
-      - name: Integration tests (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          npm run test:vscode
-          npm run test:engine
-          npm run test:run
+      - name: test:engine
+        if: success() || failure()
+        timeout-minutes: 15
+        shell: bash
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:engine
+
+      - name: test:run
+        if: success() || failure()
+        timeout-minutes: 15
+        shell: bash
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:run
 
       - name: Package
         if: runner.os == 'Linux'

@@ -17,6 +17,7 @@ import {
 } from "../core/vTests"
 import { debugTests } from "./debug"
 import { type Profiles, vFor } from "./vtasks"
+import { tempDir } from "../core/tempDir"
 
 const testGlob = "{**/*_test.v,**/*_test.*.v}"
 const excludeGlob = "**/{node_modules,.git,.vmodules,.vscode-test}/**"
@@ -250,7 +251,7 @@ export class VTesting implements vscode.Disposable {
 		const cwd = folder?.uri.fsPath ?? path.dirname(uri.fsPath)
 		const all = tests.length === fileItem.children.size
 		const coverageDir = withCoverage
-			? fs.mkdtempSync(path.join(os.tmpdir(), "vdev-coverage-"))
+			? fs.mkdtempSync(path.join(tempDir(), "vdev-coverage-"))
 			: undefined
 		const args = vCommandArgs("test", targetFrom(cwd, uri.fsPath), {
 			profile: this.profiles.current(),

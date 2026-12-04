@@ -9,8 +9,8 @@
  * and maps as values instead of C structs.
  */
 
-import * as os from "node:os"
 import * as path from "node:path"
+import { tempDir } from "./tempDir"
 
 export type DebugAdapterKind = "gdb" | "lldb"
 
@@ -195,7 +195,7 @@ let builds = 0
 export function debugOutputPath(
 	program: string,
 	platform: NodeJS.Platform = process.platform,
-	tmp: string = os.tmpdir(),
+	tmp: string = tempDir(),
 ): string {
 	builds += 1
 	// The target's own path rules, so a Windows path reads the same on any host.
