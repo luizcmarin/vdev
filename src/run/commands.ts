@@ -95,7 +95,12 @@ async function generateTests(): Promise<void> {
 		return
 	}
 	const testFile = pairedFile(editor.document.uri.fsPath)
-	const existing = fs.existsSync(testFile) ? fs.readFileSync(testFile, "utf8") : undefined
+	let existing: string | undefined
+	try {
+		existing = fs.readFileSync(testFile, "utf8")
+	} catch {
+		existing = undefined
+	}
 	const addition = testSkeleton(editor.document.getText(), existing)
 	const uri = vscode.Uri.file(testFile)
 	if (!addition) {
@@ -104,7 +109,8 @@ async function generateTests(): Promise<void> {
 		return
 	}
 	if (existing === undefined) {
-		fs.writeFileSync(testFile, addition)
+		// `wx`: a test file that appeared meanwhile is never overwritten.
+		fs.writeFileSync(testFile, addition, { flag: "wx" })
 		await vscode.window.showTextDocument(uri)
 		return
 	}

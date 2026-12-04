@@ -13,7 +13,10 @@ function at(source: string): string | undefined {
 }
 
 describe("stringOpenedBefore", () => {
-	const inside = (line: string) => stringOpenedBefore(line.replace("|", ""), line.indexOf("|"))
+	const inside = (line: string) => {
+		const offset = line.indexOf("|")
+		return stringOpenedBefore(line.slice(0, offset) + line.slice(offset + 1), offset)
+	}
 
 	it("finds the quote of the string around the column", () => {
 		assert.equal(inside("x := 'abc|"), 5)

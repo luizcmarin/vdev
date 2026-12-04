@@ -14,7 +14,7 @@ function apply(source: string, edit: TextEdit | undefined): string {
 /** The literal at the `|` marker. */
 function literalAt(source: string) {
 	const offset = source.indexOf("|")
-	const text = source.replace("|", "")
+	const text = source.slice(0, offset) + source.slice(offset + 1)
 	return { text, literal: structLiteralAt(text, offset) }
 }
 
