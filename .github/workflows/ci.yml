@@ -53,6 +53,12 @@ jobs:
       - name: V version
         run: v version
 
+      # A fresh machine has no ~/.vmodules until the first `v install`, and
+      # `v where` stops on a missing folder.
+      - name: Create ~/.vmodules
+        shell: bash
+        run: mkdir -p ~/.vmodules
+
       - name: Cache the VS Code used by the tests
         uses: actions/cache@v4
         with:
