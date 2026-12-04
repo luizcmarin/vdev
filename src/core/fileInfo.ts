@@ -123,26 +123,36 @@ export interface FileDescription {
 
 /** Size and kind of `file`, reading at most its first 64 KiB. */
 export function describeFile(file: string): FileDescription {
-	let stat: fs.Stats
+	// Everything comes from the one file this handle opened.
+	let handle: number
 	try {
-		stat = fs.statSync(file)
-	} catch {
-		return { path: file, exists: false }
-	}
-	if (stat.isDirectory()) return { path: file, exists: true, directory: true }
-	let head = new Uint8Array(0)
-	try {
-		// Size and sample come from the one file this handle opened.
-		const handle = fs.openSync(file, "r")
-		try {
-			stat = fs.fstatSync(handle)
-			const buffer = new Uint8Array(Math.min(stat.size, 64 * 1024))
-			head = buffer.subarray(0, fs.readSync(handle, buffer, 0, buffer.length, 0))
-		} finally {
-			fs.closeSync(handle)
+		handle = fs.openSync(file, "r")
+	} catch (error) {
+		// Windows refuses to open a folder; elsewhere it opens and fstat says so.
+		const code = (error as NodeJS.ErrnoException).code
+		if (code === "EISDIR" || code === "EPERM" || code === "EACCES") {
+			try {
+				if (fs.statSync(file).isDirectory())
+					return { path: file, exists: true, directory: true }
+			} catch {
+				// Gone meanwhile.
+			}
 		}
-	} catch {
-		return { path: file, exists: true, size: stat.size }
+		return { path: file, exists: code !== "ENOENT" && code !== "ENOTDIR" }
+	}
+	let stat: fs.Stats
+	let head: Uint8Array
+	try {
+		stat = fs.fstatSync(handle)
+		if (stat.isDirectory()) return { path: file, exists: true, directory: true }
+		const buffer = new Uint8Array(Math.min(stat.size, 64 * 1024))
+		try {
+			head = buffer.subarray(0, fs.readSync(handle, buffer, 0, buffer.length, 0))
+		} catch {
+			return { path: file, exists: true, size: stat.size }
+		}
+	} finally {
+		fs.closeSync(handle)
 	}
 	const sample = head.length
 	const kind = stat.size === 0 ? "empty file" : fileKind(head, file)
