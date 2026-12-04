@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.12
 
 - Language features work when Windows gives the temporary folder by its short
   name (`C:\Users\JOHNSM~1\...`, common with long user names): before,

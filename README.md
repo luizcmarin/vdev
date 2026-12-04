@@ -104,7 +104,11 @@ workspace when it finds both active.
 
 ## Installation
 
-VDev is not on the Marketplace yet. Install it from a VSIX:
+Install VDev from the
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=luizcmarin.v-dev)
+(in VS Code: **Extensions**, search for `VDev`).
+
+To install a specific build instead:
 
 1. Download `v-dev-<version>.vsix` from the
    [latest release](https://github.com/luizcmarin/vdev/releases/latest), or
