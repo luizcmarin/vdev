@@ -1446,7 +1446,7 @@
 		"globals": "^17.15.0",
 		"prettier": "^3.6.2",
 		"typescript": "^5.9.3",
-		"typescript-eslint": "^8.46.0"
+		"typescript-eslint": "^8.75.0"
 	},
 	"overrides": {
 		"@vscode/vsce": {
